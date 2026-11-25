@@ -138,10 +138,6 @@
         <showInFooter>true</showInFooter>
         <extInfo xsi:type="form:HtmlFieldExtInfo">
           <handlers>
-            <event>DocumentComplete</event>
-            <name>СтраницаHTMLРедактораДокументСформирован</name>
-          </handlers>
-          <handlers>
             <event>OnClick</event>
             <name>СтраницаHTMLРедактораПриНажатии</name>
           </handlers>

@@ -119,6 +119,27 @@ const config = {
             ],
           },
           {
+            title: 'Проекты',
+            items: [
+              {
+                label: 'Новости 1С — сайт',
+                href: 'https://enterprisehub.dev',
+              },
+              {
+                label: 'Новости 1С — канал',
+                href: 'https://t.me/Ones_News',
+              },
+              {
+                label: 'OneSniffer',
+                href: 'https://github.com/ViktorErmakov/OneSniffer',
+              },
+              {
+                label: 'Conversion 3 Plus',
+                href: 'https://github.com/ViktorErmakov/Conversion-3-Plus',
+              },
+            ],
+          },
+          {
             title: 'Контакты',
             items: [
               {

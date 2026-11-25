@@ -844,15 +844,45 @@ label {
     background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234A7BA7" stroke="%234A7BA7" width="16" height="16"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>');
 }
 
-/* Логотип-ссылка */
+/* Логотип и ссылки на новости */
+.brand_cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 .logo_link {
     display: flex;
     align-items: center;
-    margin-left: auto;
-    margin-right: auto;
     opacity: 0.75;
     transition: opacity 0.2s ease;
     text-decoration: none;
+}
+
+.panel_link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--icon-color);
+    opacity: 0.85;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.panel_link svg,
+.panel_link img {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.45rem;
+    object-fit: contain;
+}
+
+.panel_link:hover {
+    opacity: 1;
+    color: var(--icon-hover);
 }
 
 .logo_link img {
@@ -2137,6 +2167,11 @@ span.group-photo.group-photo_placeholder {
         flex-direction: column;
         align-items: flex-start;
         height: auto;
+    }
+
+    .brand_cluster {
+        margin-left: 0;
+        margin-right: 0;
     }
 
     .command_panel_buttons {

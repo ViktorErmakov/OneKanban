@@ -4,6 +4,10 @@
 
 Документация https://viktorermakov.github.io/OneKanban/
 
+Новости 1С: ![сайт](documentation/static/img/logos/news.png) [сайт](https://enterprisehub.dev) и ![Telegram-канал](documentation/static/img/logos/telegram.png) [Telegram-канал](https://t.me/Ones_News).
+
+Рядом развиваются ![OneSniffer](documentation/static/img/logos/onesniffer.png) [OneSniffer](https://github.com/ViktorErmakov/OneSniffer) — HTTP внутри 1С: запрос, ответ, повтор и curl ([Инфостарт](https://infostart.ru/1c/tools/2747087/)) — и ![Conversion 3 Plus](documentation/static/img/logos/conversion.png) [Conversion 3 Plus](https://github.com/ViktorErmakov/Conversion-3-Plus) — консоль кода в Конвертации данных 3.1 ([Инфостарт](https://infostart.ru/public/1289837/)).
+
 Сборка фронта и эталонов YAXUnit: каталог **`OneKanban-html`**, команды **`npm run build`**, **`npm run yaxunit:apply-snapshots`**; после переноса снимков в EDT обновите проект **`Управление_задачами.YAXUNIT`** (F5) — см. **`documentation/docs/Разработка/Сборка-OneKanban-html.md`** и **`yaxunit-html-snapshots/README.md`**.
 
 ![image](https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg)

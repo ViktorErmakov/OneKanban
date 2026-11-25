@@ -102,4 +102,18 @@ test.describe('Отрисовка доски', () => {
         await expect(logo).toBeVisible();
         await expect(logo).toHaveAttribute('href', /OneKanban/);
     });
+
+    test('ссылки на новости и Telegram присутствуют', async ({ page }) => {
+        await openBoard(page, 'four-projects');
+        const news = page.locator('#news_link');
+        const telegram = page.locator('#telegram_link');
+        await expect(news).toBeVisible();
+        await expect(news).toHaveAttribute('href', 'https://enterprisehub.dev');
+        await expect(news).toHaveAttribute('aria-label', 'Новости 1С — сайт');
+        await expect(news).toHaveAttribute('target', '_blank');
+        await expect(telegram).toBeVisible();
+        await expect(telegram).toHaveAttribute('aria-label', 'Новости 1С — канал');
+        await expect(telegram).toHaveAttribute('href', 'https://t.me/Ones_News');
+        await expect(telegram).toHaveAttribute('target', '_blank');
+    });
 });

@@ -38,10 +38,6 @@
     <showInFooter>true</showInFooter>
     <extInfo xsi:type="form:HtmlFieldExtInfo">
       <handlers>
-        <event>DocumentComplete</event>
-        <name>КанбанДоскаДокументСформирован</name>
-      </handlers>
-      <handlers>
         <event>OnClick</event>
         <name>КанбанДоскаПриНажатии</name>
       </handlers>
@@ -70,10 +66,6 @@
   <handlers>
     <event>OnCreateAtServer</event>
     <name>ПриСозданииНаСервере</name>
-  </handlers>
-  <handlers>
-    <event>OnOpen</event>
-    <name>ПриОткрытии</name>
   </handlers>
   <handlers>
     <event>BeforeClose</event>

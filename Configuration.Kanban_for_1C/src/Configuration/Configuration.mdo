@@ -45,7 +45,11 @@
   </languages>
   <subsystems>Subsystem.канбан_Доска</subsystems>
   <subsystems>Subsystem.канбан_ДоскаИнтерфейс</subsystems>
+  <commonPictures>CommonPicture.канбан_ЛоготипConversion</commonPictures>
+  <commonPictures>CommonPicture.канбан_ЛоготипOneSniffer</commonPictures>
+  <commonPictures>CommonPicture.канбан_ЛоготипTelegram</commonPictures>
   <commonPictures>CommonPicture.канбан_ЛоготипКартинка</commonPictures>
+  <commonPictures>CommonPicture.канбан_ЛоготипНовости</commonPictures>
   <commonPictures>CommonPicture.канбан_ЛоготипТекст</commonPictures>
   <commonPictures>CommonPicture.канбан_ФотоПоУмолчанию</commonPictures>
   <roles>Role.канбан_ОбщиеПрава</roles>

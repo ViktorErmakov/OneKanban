@@ -1,0 +1,12 @@
+.footer-tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.footer-tool-mark {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 0.28rem;
+  object-fit: contain;
+}
