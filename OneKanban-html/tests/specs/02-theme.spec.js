@@ -37,6 +37,33 @@ test.describe('Переключение темы', () => {
         await expect(page.locator('#wrapper')).toHaveClass(/dark-theme/);
     });
 
+    test('цвет проекта на пилюле — контур в светлой и тёмной теме', async ({ page }) => {
+        const readPill = () => page.locator('.project_pill').first().evaluate((el) => {
+            const cs = getComputedStyle(el);
+            const compact = (value) => value.replace(/\s+/g, '');
+            return {
+                project: compact(cs.getPropertyValue('--project-color').trim()),
+                background: compact(cs.backgroundColor),
+                border: compact(cs.borderTopColor),
+                borderWidth: cs.borderTopWidth,
+            };
+        });
+
+        await openBoard(page, 'four-projects');
+        const light = await readPill();
+        expect(light.project.length).toBeGreaterThan(0);
+        expect(light.border).toBe(light.project);
+        expect(light.background).not.toBe(light.project);
+        expect(light.borderWidth).toBe('2px');
+
+        await page.click('#theme_toggle');
+        await expect(page.locator('#wrapper')).toHaveClass(/dark-theme/);
+        const dark = await readPill();
+        expect(dark.border).toBe(dark.project);
+        expect(dark.background).not.toBe(dark.project);
+        expect(dark.borderWidth).toBe('2px');
+    });
+
     test('визуальная регрессия: светлая тема', async ({ page }) => {
         await openBoard(page, 'four-projects');
         await expect(page).toHaveScreenshot('board-light-theme.png', { maxDiffPixelRatio: 0.01 });

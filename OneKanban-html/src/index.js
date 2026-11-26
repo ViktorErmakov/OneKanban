@@ -5,13 +5,16 @@ import './style.css';
 // Настройки доски, иконки/цвета срочности, типы карточек.
 // ============================================================
 
+/** Верхняя граница пилюль проектов на панели (issue #89: 5 не помещаются в панель 1С) */
+const MAX_VISIBLE_PROJECT_PILLS = 4;
+
 // Глобальные настройки доски, заполняются из 1С через sendResponse
 const boardSettings = {
     currentUserId: null,
     currentUserName: null,
     urgencyLevels: [],
     urgencySettings: {},
-    /** Сколько выбранных проектов показывать «пилюлями» в панели (1–5), хранится в настройках 1С */
+    /** Сколько выбранных проектов показывать «пилюлями» в панели (1–MAX_VISIBLE_PROJECT_PILLS), хранится в настройках 1С */
     maxVisibleProjects: 3,
     /** Отображать фото исполнителя на карточках (ключ 1С showexecutorphoto) */
     showExecutorPhoto: true,
@@ -21,7 +24,7 @@ const boardSettings = {
 const clampMaxVisibleProjects = (raw) => {
     const n = parseInt(String(raw === undefined || raw === null ? 3 : raw), 10);
     if (Number.isNaN(n)) return 3;
-    return Math.min(5, Math.max(1, n));
+    return Math.min(MAX_VISIBLE_PROJECT_PILLS, Math.max(1, n));
 };
 
 /** Как в канбан_КанбанДоска.ПоказыватьФотографиюИсполнителяПоНастройкамДоски */
@@ -902,7 +905,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (countBtnsWrap && !countBtnsWrap.dataset.initialized) {
             countBtnsWrap.dataset.initialized = '1';
-            for (let n = 1; n <= 5; n += 1) {
+            for (let n = 1; n <= MAX_VISIBLE_PROJECT_PILLS; n += 1) {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'project_picker_count_btn';

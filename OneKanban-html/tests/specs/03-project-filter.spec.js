@@ -90,13 +90,29 @@ test.describe('Фильтр по проектам', () => {
         await expect(more).toHaveText('+1');
     });
 
-    test('лимит видимых проектов в панели (1–5) меняет пилюли и +N', async ({ page }) => {
+    test('лимит видимых проектов в панели (1–4) меняет пилюли и +N', async ({ page }) => {
         await openBoard(page, 'four-projects');
         await page.click('#project_picker_toggle');
         await page.locator('.project_picker_count_btn[data-count="2"]').click();
         await page.waitForTimeout(150);
         await expect(page.locator('.project_pill')).toHaveCount(2);
         await expect(page.locator('#project_picker_more')).toHaveText('+2');
+    });
+
+    test('в настройках панели нет опции «5» пилюль', async ({ page }) => {
+        await openBoard(page, 'four-projects');
+        await page.click('#project_picker_toggle');
+        await expect(page.locator('.project_picker_count_btn')).toHaveCount(4);
+        await expect(page.locator('.project_picker_count_btn[data-count="5"]')).toHaveCount(0);
+        await expect(page.locator('.project_picker_count_btn[data-count="4"]')).toHaveCount(1);
+    });
+
+    test('сохранённое maxvisibleprojects=5 приводится к 4 пилюлям', async ({ page }) => {
+        await openBoard(page, 'four-projects', { maxvisibleprojects: 5 });
+        await page.waitForTimeout(150);
+        await expect(page.locator('.project_pill')).toHaveCount(4);
+        const maxVis = await page.evaluate(() => window.boardSettings.maxVisibleProjects);
+        expect(maxVis).toBe(4);
     });
 
     test('плейсхолдер отображается когда нет выбранных проектов', async ({ page }) => {

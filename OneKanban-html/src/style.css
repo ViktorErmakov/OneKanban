@@ -202,15 +202,16 @@ body {
     /* Плавный переход */
 }
 
-/* Тёмная тема — pill проекта в шапке с цветом (сетка фильтра — отдельные правила ниже) */
+/* Тёмная тема — pill проекта: фон темы, цвет проекта только в контуре */
 .wrapper.dark-theme .project_pill[style*="--project-color"] {
-    background-color: var(--project-color);
-    border-color: transparent;
+    background-color: var(--command-bg);
+    border: 2px solid var(--project-color);
     color: var(--text-primary);
 }
 
 .wrapper.dark-theme .project_pill[style*="--project-color"]:hover {
-    filter: brightness(0.85);
+    background-color: var(--bg-tertiary);
+    filter: none;
 }
 
 /* Тёмная тема — project_grid_item: фон темы, бордер цвета проекта; выбор — только галочка */
@@ -448,7 +449,7 @@ body {
     transform: translateY(0);
 }
 
-/* Сколько проектов показывать «пилюлями» в панели (1–5) */
+/* Сколько проектов показывать «пилюлями» в панели (1–4) */
 .project_picker_count_row {
     display: flex;
     align-items: center;
