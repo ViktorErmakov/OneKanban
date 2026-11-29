@@ -1,9 +1,25 @@
 {
   "projects": [
-    { "id": "projectb49a3cc6-3026-11f0-952c-107b4419808b", "name": "Первый проект", "color": "rgb(208, 32, 144)" },
-    { "id": "projectb49a3cc7-3026-11f0-952c-107b4419808b", "name": "Второй проект", "color": "rgb(0, 128, 0)" },
-    { "id": "projectb49a3cc8-3026-11f0-952c-107b4419808b", "name": "Третий проект", "color": "rgb(178, 34, 34)" },
-    { "id": "projectb49a3cc9-3026-11f0-952c-107b4419808b", "name": "Четвертый проект", "color": "rgb(28, 85, 174)" }
+    {
+      "id": "projectb49a3cc6-3026-11f0-952c-107b4419808b",
+      "name": "Первый проект",
+      "color": "rgb(208, 32, 144)"
+    },
+    {
+      "id": "projectb49a3cc7-3026-11f0-952c-107b4419808b",
+      "name": "Второй проект",
+      "color": "rgb(0, 128, 0)"
+    },
+    {
+      "id": "projectb49a3cc8-3026-11f0-952c-107b4419808b",
+      "name": "Третий проект",
+      "color": "rgb(178, 34, 34)"
+    },
+    {
+      "id": "projectb49a3cc9-3026-11f0-952c-107b4419808b",
+      "name": "Четвертый проект",
+      "color": "rgb(28, 85, 174)"
+    }
   ],
   "settings": {
     "theme": "light",
@@ -20,23 +36,66 @@
     "currentuserid": "e7e28f5a-8d7e-11de-a1ba-005056c00008",
     "currentusername": "Администратор",
     "urgencylevels": [
-      { "id": "Немедленно", "name": "Немедленно" },
-      { "id": "ЖелательноБыстрее", "name": "Желательно быстрее" },
-      { "id": "ВПлановомПорядке", "name": "В плановом порядке" }
+      {
+        "id": "Немедленно",
+        "name": "Немедленно"
+      },
+      {
+        "id": "ЖелательноБыстрее",
+        "name": "Желательно быстрее"
+      },
+      {
+        "id": "ВПлановомПорядке",
+        "name": "В плановом порядке"
+      }
     ],
     "urgencysettings": {
-      "Немедленно": { "iconId": "exclamation", "colorId": "orange" },
-      "ЖелательноБыстрее": { "iconId": "arrowUp", "colorId": "yellow" },
-      "ВПлановомПорядке": { "iconId": "flag", "colorId": "green" }
+      "Немедленно": {
+        "iconId": "exclamation",
+        "colorId": "orange"
+      },
+      "ЖелательноБыстрее": {
+        "iconId": "arrowUp",
+        "colorId": "yellow"
+      },
+      "ВПлановомПорядке": {
+        "iconId": "flag",
+        "colorId": "green"
+      }
     }
   },
   "statuses": [
-    { "id": "a1ca3366-c296-11ee-93e4-107b4419808b", "name": "Зарегистрирована", "fullName": "Справочник.канбан_СтатусыЗадач", "hasAddButton": true },
-    { "id": "a1ca3369-c296-11ee-93e4-107b4419808b", "name": "Ожидает ответа", "fullName": "Справочник.канбан_СтатусыЗадач" },
-    { "id": "a1ca3363-c296-11ee-93e4-107b4419808b", "name": "В процессе выполнения", "fullName": "Справочник.канбан_СтатусыЗадач" },
-    { "id": "a1ca3368-c296-11ee-93e4-107b4419808b", "name": "На тестировании", "fullName": "Справочник.канбан_СтатусыЗадач" },
-    { "id": "a1ca3367-c296-11ee-93e4-107b4419808b", "name": "К переносу в рабочую", "fullName": "Справочник.канбан_СтатусыЗадач" },
-    { "id": "a1ca3364-c296-11ee-93e4-107b4419808b", "name": "Готово", "fullName": "Справочник.канбан_СтатусыЗадач" }
+    {
+      "id": "a1ca3366-c296-11ee-93e4-107b4419808b",
+      "name": "Зарегистрирована",
+      "fullName": "Справочник.канбан_СтатусыЗадач",
+      "hasAddButton": true
+    },
+    {
+      "id": "a1ca3369-c296-11ee-93e4-107b4419808b",
+      "name": "Ожидает ответа",
+      "fullName": "Справочник.канбан_СтатусыЗадач"
+    },
+    {
+      "id": "a1ca3363-c296-11ee-93e4-107b4419808b",
+      "name": "В процессе выполнения",
+      "fullName": "Справочник.канбан_СтатусыЗадач"
+    },
+    {
+      "id": "a1ca3368-c296-11ee-93e4-107b4419808b",
+      "name": "На тестировании",
+      "fullName": "Справочник.канбан_СтатусыЗадач"
+    },
+    {
+      "id": "a1ca3367-c296-11ee-93e4-107b4419808b",
+      "name": "К переносу в рабочую",
+      "fullName": "Справочник.канбан_СтатусыЗадач"
+    },
+    {
+      "id": "a1ca3364-c296-11ee-93e4-107b4419808b",
+      "name": "Готово",
+      "fullName": "Справочник.канбан_СтатусыЗадач"
+    }
   ],
   "tasks": [
     {
@@ -52,7 +111,12 @@
       "card__link_name": "Задача №1",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Первый эпик"
+      "card__text": "Первый эпик",
+      "isEpic": true,
+      "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
+      "epicCode": "1",
+      "epicName": "Первый эпик",
+      "taskCode": "1"
     },
     {
       "idTask": "taskb49a3cd9-3026-11f0-952c-107b4419808b",
@@ -67,7 +131,12 @@
       "card__link_name": "Задача №2",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Первая задача первого эпика"
+      "card__text": "Первая задача первого эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
+      "epicCode": "1",
+      "epicName": "Первый эпик",
+      "taskCode": "2"
     },
     {
       "idTask": "taskb49a3cdb-3026-11f0-952c-107b4419808b",
@@ -82,7 +151,12 @@
       "card__link_name": "Задача №3",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Вторая задача первого эпика"
+      "card__text": "Вторая задача первого эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
+      "epicCode": "1",
+      "epicName": "Первый эпик",
+      "taskCode": "3"
     },
     {
       "idTask": "taskb49a3cdd-3026-11f0-952c-107b4419808b",
@@ -97,11 +171,16 @@
       "card__link_name": "Задача №4",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Третья задача первого эпика"
+      "card__text": "Третья задача первого эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
+      "epicCode": "1",
+      "epicName": "Первый эпик",
+      "taskCode": "4"
     },
     {
       "idTask": "taskb49a3cdf-3026-11f0-952c-107b4419808b",
-      "status": "a1ca3366-c296-11ee-93e4-107b4419808b",
+      "status": "a1ca3363-c296-11ee-93e4-107b4419808b",
       "project": "projectb49a3cc6-3026-11f0-952c-107b4419808b",
       "user": "user074f17ec-ce19-11f0-9551-107b4419808b",
       "user_name": "user_nameЕрмаков_Виктор",
@@ -112,7 +191,12 @@
       "card__link_name": "Задача №5",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Четвертая задача первого эпика"
+      "card__text": "Четвертая задача первого эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
+      "epicCode": "1",
+      "epicName": "Первый эпик",
+      "taskCode": "5"
     },
     {
       "idTask": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
@@ -127,7 +211,12 @@
       "card__link_name": "Задача №6",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Второй эпик"
+      "card__text": "Второй эпик",
+      "isEpic": true,
+      "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
+      "epicCode": "6",
+      "epicName": "Второй эпик",
+      "taskCode": "6"
     },
     {
       "idTask": "taskb49a3ce3-3026-11f0-952c-107b4419808b",
@@ -142,7 +231,12 @@
       "card__link_name": "Задача №7",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Первая задача второго эпика"
+      "card__text": "Первая задача второго эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
+      "epicCode": "6",
+      "epicName": "Второй эпик",
+      "taskCode": "7"
     },
     {
       "idTask": "taskb49a3ce4-3026-11f0-952c-107b4419808b",
@@ -157,7 +251,12 @@
       "card__link_name": "Задача №8",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Вторая задача второго эпика"
+      "card__text": "Вторая задача второго эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
+      "epicCode": "6",
+      "epicName": "Второй эпик",
+      "taskCode": "8"
     },
     {
       "idTask": "taskb49a3ce5-3026-11f0-952c-107b4419808b",
@@ -172,7 +271,12 @@
       "card__link_name": "Задача №9",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Третья задача второго эпика"
+      "card__text": "Третья задача второго эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
+      "epicCode": "6",
+      "epicName": "Второй эпик",
+      "taskCode": "9"
     },
     {
       "idTask": "taskb49a3ce6-3026-11f0-952c-107b4419808b",
@@ -187,7 +291,12 @@
       "card__link_name": "Задача №10",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Четвертая задача второго эпика"
+      "card__text": "Четвертая задача второго эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
+      "epicCode": "6",
+      "epicName": "Второй эпик",
+      "taskCode": "10"
     },
     {
       "idTask": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
@@ -202,7 +311,12 @@
       "card__link_name": "Задача №11",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Третий эпик"
+      "card__text": "Третий эпик",
+      "isEpic": true,
+      "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
+      "epicCode": "11",
+      "epicName": "Третий эпик",
+      "taskCode": "11"
     },
     {
       "idTask": "taskb49a3ce8-3026-11f0-952c-107b4419808b",
@@ -217,7 +331,12 @@
       "card__link_name": "Задача №12",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Первая задача третьего эпика"
+      "card__text": "Первая задача третьего эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
+      "epicCode": "11",
+      "epicName": "Третий эпик",
+      "taskCode": "12"
     },
     {
       "idTask": "taskb49a3cea-3026-11f0-952c-107b4419808b",
@@ -232,7 +351,12 @@
       "card__link_name": "Задача №13",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Третяя задача третьего эпика"
+      "card__text": "Третяя задача третьего эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
+      "epicCode": "11",
+      "epicName": "Третий эпик",
+      "taskCode": "13"
     },
     {
       "idTask": "taskb49a3cec-3026-11f0-952c-107b4419808b",
@@ -247,7 +371,12 @@
       "card__link_name": "Задача №14",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Вторая задача третьего эпика"
+      "card__text": "Вторая задача третьего эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
+      "epicCode": "11",
+      "epicName": "Третий эпик",
+      "taskCode": "14"
     },
     {
       "idTask": "taskb49a3cee-3026-11f0-952c-107b4419808b",
@@ -262,7 +391,12 @@
       "card__link_name": "Задача №15",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Четвертый эпик"
+      "card__text": "Четвертый эпик",
+      "isEpic": true,
+      "epicId": "taskb49a3cee-3026-11f0-952c-107b4419808b",
+      "epicCode": "15",
+      "epicName": "Четвертый эпик",
+      "taskCode": "15"
     },
     {
       "idTask": "taskb49a3cef-3026-11f0-952c-107b4419808b",
@@ -277,7 +411,12 @@
       "card__link_name": "Задача №16",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Первая задача четвертого эпика"
+      "card__text": "Первая задача четвертого эпика",
+      "isEpic": false,
+      "epicId": "taskb49a3cee-3026-11f0-952c-107b4419808b",
+      "epicCode": "15",
+      "epicName": "Четвертый эпик",
+      "taskCode": "16"
     },
     {
       "idTask": "bug-a1b2c3d4-0001-11f0-952c-107b4419808b",
@@ -292,7 +431,12 @@
       "card__link_name": "Ошибка №1",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%23d94a90' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EАД%3C/text%3E%3C/svg%3E",
       "alt": "Администратор",
-      "card__text": "Некорректное отображение отчёта"
+      "card__text": "Некорректное отображение отчёта",
+      "isEpic": false,
+      "epicId": "",
+      "epicCode": "",
+      "epicName": "",
+      "taskCode": "17"
     },
     {
       "idTask": "bug-a1b2c3d4-0002-11f0-952c-107b4419808b",
@@ -307,7 +451,12 @@
       "card__link_name": "Ошибка №2",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40' viewBox='0 0 35 40'%3E%3Crect fill='%234a90d9' width='35' height='40'/%3E%3Ctext x='17.5' y='25' text-anchor='middle' fill='white' font-size='14'%3EЕВ%3C/text%3E%3C/svg%3E",
       "alt": "Ермаков Виктор",
-      "card__text": "Ошибка при сохранении формы"
+      "card__text": "Ошибка при сохранении формы",
+      "isEpic": false,
+      "epicId": "",
+      "epicCode": "",
+      "epicName": "",
+      "taskCode": "18"
     },
     {
       "idTask": "task-unassigned-0001-3026-11f0-952c-107b4419808b",
@@ -320,7 +469,12 @@
       "card__link_name": "Задача №БИ1",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40'/%3E%3C/svg%3E",
       "alt": "",
-      "card__text": "Задача без исполнителя (демо)"
+      "card__text": "Задача без исполнителя (демо)",
+      "isEpic": false,
+      "epicId": "",
+      "epicCode": "",
+      "epicName": "",
+      "taskCode": "19"
     },
     {
       "idTask": "task-unassigned-0002-3026-11f0-952c-107b4419808b",
@@ -333,7 +487,12 @@
       "card__link_name": "Задача №БИ2",
       "card__photo": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='40'/%3E%3C/svg%3E",
       "alt": "",
-      "card__text": "Вторая задача без исполнителя"
+      "card__text": "Вторая задача без исполнителя",
+      "isEpic": false,
+      "epicId": "",
+      "epicCode": "",
+      "epicName": "",
+      "taskCode": "20"
     }
   ]
 }

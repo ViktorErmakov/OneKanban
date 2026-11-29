@@ -29,9 +29,9 @@ test.describe('Отрисовка доски', () => {
     test('счётчики карточек в заголовках корректны', async ({ page }) => {
         await openBoard(page, 'four-projects');
         const counters = page.locator('.block_header .kanban-block__number');
-        await expect(counters.nth(0)).toHaveText('7');
+        await expect(counters.nth(0)).toHaveText('6');
         await expect(counters.nth(1)).toHaveText('5');
-        await expect(counters.nth(2)).toHaveText('6');
+        await expect(counters.nth(2)).toHaveText('7');
         await expect(counters.nth(3)).toHaveText('2');
         await expect(counters.nth(4)).toHaveText('0');
         await expect(counters.nth(5)).toHaveText('0');
@@ -40,7 +40,7 @@ test.describe('Отрисовка доски', () => {
     test('карточки в первой колонке содержат правильные ссылки', async ({ page }) => {
         await openBoard(page, 'four-projects');
         const firstColumnCards = page.locator('#a1ca3366-c296-11ee-93e4-107b4419808b .card__link');
-        await expect(firstColumnCards).toHaveCount(7);
+        await expect(firstColumnCards).toHaveCount(6);
         await expect(firstColumnCards.nth(0)).toHaveText('Задача №1');
         await expect(firstColumnCards.nth(1)).toHaveText('Задача №2');
     });

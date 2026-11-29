@@ -29,6 +29,10 @@
     --header-shadow: rgba(0, 0, 0, 0.1);
     --add-task-bg: transparent;
     --add-task-hover: #8c8c8c;
+    --epic-frame: #8a8a8a;
+    --epic-frame-active: #5b6e82;
+    --epic-link: #5b6e82;
+    --epic-crown: #c9a227;
 }
 
 /* подключаем внешний шрифт */
@@ -57,6 +61,7 @@ body {
 }
 
 .wrapper {
+    position: relative;
     color: var(--text-primary);
     font-family: "Inter", sans-serif;
     display: flex;
@@ -96,6 +101,10 @@ body {
     --header-shadow: rgba(0, 0, 0, 0.3);
     --add-task-bg: #3a3a3a;
     --add-task-hover: #5a6a7a;
+    --epic-frame: #8e8e8e;
+    --epic-frame-active: #b0c4d4;
+    --epic-link: #b0c4d4;
+    --epic-crown: #e0c35a;
 }
 
 .sticky_blok {
@@ -137,6 +146,7 @@ body {
 }
 
 #main-content-wrapper {
+    position: relative;
     /* Чтобы масштабирование происходило из верхнего левого угла, а не из центра */
     transform-origin: top left;
     /* Добавьте transition для плавности масштабирования */
@@ -629,6 +639,105 @@ body {
     margin-bottom: 0;
     border-width: 0;
 }
+
+/* Стопка: эпик + его задачи в одной колонке.
+   display:block — надёжнее flex в WebKit поля HTML 1С. */
+.epic-stack {
+    display: block;
+    margin-top: 1rem;
+    padding: 0.45rem 0.5rem 0.6rem;
+    border: 2px solid var(--epic-frame);
+    border-radius: 0.85rem;
+    background-color: transparent;
+    box-sizing: border-box;
+    -webkit-transition: border-color 0.2s ease, opacity 0.2s ease;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.epic-stack > .card {
+    margin-top: 0.55rem;
+}
+
+.epic-stack > .card:first-child {
+    margin-top: 0.15rem;
+}
+
+.epic-stack > .card.card__inactive {
+    margin-top: 0;
+}
+
+/* При наведении на главную: чужие стопки почти без рамки, активная — контрастнее */
+#kanban-board.kanban-board--epic-focus .epic-stack:not(.epic-stack--active) {
+    border-color: rgba(138, 138, 138, 0.2);
+}
+
+.wrapper.dark-theme #kanban-board.kanban-board--epic-focus .epic-stack:not(.epic-stack--active) {
+    border-color: rgba(142, 142, 142, 0.22);
+}
+
+#kanban-board.kanban-board--epic-focus .epic-stack--active {
+    border-color: var(--epic-frame-active);
+}
+
+.card__epic-crown {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--epic-crown, #c9a227);
+    opacity: 1;
+}
+
+.epic-stack--active .card__epic-crown {
+    color: var(--epic-crown, #c9a227);
+}
+
+.card__epic-crown-svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Временная рамка задачи в другой колонке — цвет как у активной стопки */
+.card.card--epic-remote-link {
+    border: 2px solid var(--epic-frame-active);
+    border-radius: 0.85rem;
+    box-shadow: none;
+}
+
+/* Линии: absolute внутри .wrapper — fixed в поле HTML 1С даёт неверные координаты */
+.epic-links-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    overflow: visible;
+}
+
+.epic-links-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.epic-link-path {
+    stroke: var(--epic-link);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 5 5;
+    opacity: 0.7;
+    -webkit-transition: stroke-dashoffset 0.45s ease-out;
+    transition: stroke-dashoffset 0.45s ease-out;
+}
+
 
 /* КАРТОЧКИ */
 label {

@@ -454,6 +454,549 @@ const updateCardContent = (card, linkHref, linkName, photoSrc, altText, textCont
     }
 };
 
+const parseBoolFlag = (value) => value === true || value === 'Да' || value === 'true' || value === '1';
+
+const normalizeEpicId = (value) => {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    // Без дефисов: так надёжнее class-токены и сравнение UUID из 1С (разный регистр/формат).
+    let compact = raw.replace(/[{}\-]/g, '').toLowerCase();
+    compact = compact.replace(/[^a-z0-9]/g, '');
+    if (!compact) return '';
+    if (compact.indexOf('task') === 0) return 'task' + compact.slice(4);
+    return 'task' + compact;
+};
+
+const epicClassToken = (epicId) => {
+    const normalized = normalizeEpicId(epicId);
+    if (!normalized) return '';
+    return 'epictask' + normalized.replace(/^task/i, '');
+};
+
+const safeArrangeEpicStacks = () => {
+    try {
+        arrangeEpicStacks();
+    } catch (err) {
+        if (typeof console !== 'undefined' && console.error) {
+            console.error('arrangeEpicStacks failed', err);
+        }
+    }
+};
+
+const epicIdFromClassList = (classList) => {
+    const epicClass = classList.find((cls) => cls.indexOf('epictask') === 0);
+    if (!epicClass) return '';
+    return normalizeEpicId(epicClass.slice('epictask'.length));
+};
+
+const readEpicFieldsFromCard = (card) => {
+    const classList = Array.from(card.classList);
+    const fromClass = epicIdFromClassList(classList);
+    const epicId = normalizeEpicId(
+        card.getAttribute('data-epic-id')
+        || card.getAttribute('epicId')
+        || fromClass
+    );
+    const flaggedEpic = parseBoolFlag(card.getAttribute('data-is-epic'))
+        || parseBoolFlag(card.getAttribute('isEpic'))
+        || classList.indexOf('is-epic') !== -1;
+    const isEpic = flaggedEpic || (!!epicId && normalizeEpicId(card.id) === epicId);
+    return {
+        isEpic,
+        epicId,
+        epicCode: card.getAttribute('data-epic-code') || card.getAttribute('epicCode') || '',
+        epicName: card.getAttribute('data-epic-name') || card.getAttribute('epicName') || '',
+        taskCode: card.getAttribute('taskCode') || card.getAttribute('data-task-code') || '',
+    };
+};
+
+const getUrgencySortIndex = (urgencyId) => {
+    const levels = boardSettings.urgencyLevels || [];
+    if (!urgencyId) return levels.length;
+    const idx = levels.findIndex((level) => level.id === urgencyId);
+    return idx === -1 ? levels.length : idx;
+};
+
+const compareEpicChildTasks = (a, b) => {
+    const urgA = getUrgencySortIndex(a.urgencyId || '');
+    const urgB = getUrgencySortIndex(b.urgencyId || '');
+    if (urgA !== urgB) return urgA - urgB;
+    const codeA = String(a.taskCode || '');
+    const codeB = String(b.taskCode || '');
+    const numA = parseInt(codeA, 10);
+    const numB = parseInt(codeB, 10);
+    if (!isNaN(numA) && !isNaN(numB) && String(numA) === codeA.trim() && String(numB) === codeB.trim()) {
+        return numA - numB;
+    }
+    if (codeA < codeB) return -1;
+    if (codeA > codeB) return 1;
+    return 0;
+};
+
+const EPIC_CROWN_SVG =
+    '<svg class="card__epic-crown-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
+    '<path fill="currentColor" d="M3 7l4.5 4L12 4l4.5 7L21 7l-1.5 11h-15L3 7zm2.2 13h13.6v2H5.2v-2z"/>' +
+    '</svg>';
+
+const syncEpicCardChrome = (card, data) => {
+    const isEpic = !!data.isEpic;
+    const epicId = normalizeEpicId(data.epicId || '');
+    const epicCode = data.epicCode || '';
+    const epicName = data.epicName || '';
+
+    card.classList.toggle('card--epic', isEpic);
+    card.classList.toggle('is-epic', isEpic);
+    card.classList.remove('card--epic-member');
+    card.style.removeProperty('--epic-accent');
+
+    const epicToken = epicClassToken(epicId);
+    const previousEpicTokens = Array.from(card.classList).filter((cls) => cls.indexOf('epictask') === 0);
+    previousEpicTokens.forEach((cls) => {
+        if (cls !== epicToken) card.classList.remove(cls);
+    });
+    if (epicToken && previousEpicTokens.indexOf(epicToken) === -1) {
+        try { card.classList.add(epicToken); } catch (err) { /* ignore invalid token in old WebKit */ }
+    }
+
+    card.setAttribute('isEpic', isEpic ? 'true' : 'false');
+    card.setAttribute('data-is-epic', isEpic ? 'true' : 'false');
+    if (epicId) {
+        card.setAttribute('epicId', epicId);
+        card.setAttribute('data-epic-id', epicId);
+    } else {
+        card.removeAttribute('epicId');
+        card.removeAttribute('data-epic-id');
+    }
+    if (epicCode) {
+        card.setAttribute('epicCode', epicCode);
+        card.setAttribute('data-epic-code', epicCode);
+    } else {
+        card.removeAttribute('epicCode');
+        card.removeAttribute('data-epic-code');
+    }
+    // Наименование только в title метки — не в атрибут карточки (кавычки ломают HTML в 1С)
+    if (data.taskCode !== undefined) card.setAttribute('taskCode', data.taskCode || '');
+
+    // Плашки «Эпик»/«Эпик №» убраны: у главной задачи — корона в шапке.
+    const oldBadge = card.querySelector('.card__epic-badge');
+    if (oldBadge) oldBadge.remove();
+    const oldLabel = card.querySelector('.card__epic-label');
+    if (oldLabel) oldLabel.remove();
+
+    let crown = card.querySelector('.card__epic-crown');
+    if (isEpic) {
+        if (!crown) {
+            crown = document.createElement('span');
+            crown.className = 'card__epic-crown';
+            crown.setAttribute('title', epicName || (epicCode ? ('Эпик №' + epicCode) : 'Главная задача'));
+            crown.innerHTML = EPIC_CROWN_SVG;
+            const header = card.querySelector('.card__header');
+            const link = header ? header.querySelector('.card__link') : null;
+            if (header && link) header.insertBefore(crown, link);
+            else if (header) header.appendChild(crown);
+        } else {
+            crown.setAttribute('title', epicName || (epicCode ? ('Эпик №' + epicCode) : 'Главная задача'));
+        }
+    } else if (crown) {
+        crown.remove();
+    }
+};
+
+const getEpicOverlayHost = () => {
+    return document.getElementById('main-content-wrapper')
+        || document.querySelector('.wrapper')
+        || document.body;
+};
+
+const getOrCreateEpicLinksOverlay = () => {
+    const host = getEpicOverlayHost();
+    let overlay = document.getElementById('epic-links-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'epic-links-overlay';
+        overlay.className = 'epic-links-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        host.appendChild(overlay);
+    } else if (overlay.parentNode !== host) {
+        host.appendChild(overlay);
+    }
+    try {
+        const pos = window.getComputedStyle(host).position;
+        if (!pos || pos === 'static') host.style.position = 'relative';
+    } catch (err) {
+        host.style.position = 'relative';
+    }
+    return overlay;
+};
+
+const epicDefaultFrameColor = () => {
+    return document.querySelector('.wrapper.dark-theme') ? '#8e8e8e' : '#8a8a8a';
+};
+
+/** Активный эпик — чуть контрастнее; чужие рамки приглушаем (ширину 2px оставляем). */
+const epicFocusColors = () => {
+    if (document.querySelector('.wrapper.dark-theme')) {
+        return { active: '#b0c4d4', muted: 'rgba(142, 142, 142, 0.22)', link: '#b0c4d4' };
+    }
+    return { active: '#5b6e82', muted: 'rgba(138, 138, 138, 0.2)', link: '#5b6e82' };
+};
+
+const clearEpicHoverFocus = () => {
+    const board = document.getElementById('kanban-board');
+    if (board) board.classList.remove('kanban-board--epic-focus');
+    const defaultColor = epicDefaultFrameColor();
+    document.querySelectorAll('.epic-stack').forEach((stack) => {
+        stack.classList.remove('epic-stack--active');
+        stack.style.border = '2px solid ' + defaultColor;
+    });
+    document.querySelectorAll('.card.card--epic-remote-link').forEach((card) => {
+        card.classList.remove('card--epic-remote-link');
+        card.style.removeProperty('border');
+        card.style.removeProperty('border-radius');
+    });
+};
+
+const clearEpicHoverLinks = () => {
+    const overlay = document.getElementById('epic-links-overlay');
+    if (overlay) {
+        while (overlay.firstChild) overlay.removeChild(overlay.firstChild);
+        overlay.style.display = 'none';
+    }
+    clearEpicHoverFocus();
+};
+
+/** Подсветить семейство эпика и приглушить остальные стопки на доске. */
+const applyEpicHoverFocus = (epicCard) => {
+    const board = document.getElementById('kanban-board');
+    if (board) board.classList.add('kanban-board--epic-focus');
+    const colors = epicFocusColors();
+    const activeStack = epicCard ? epicCard.closest('.epic-stack') : null;
+    document.querySelectorAll('.epic-stack').forEach((stack) => {
+        const isActive = stack === activeStack;
+        stack.classList.toggle('epic-stack--active', isActive);
+        stack.style.border = '2px solid ' + (isActive ? colors.active : colors.muted);
+    });
+};
+
+const cardEpicId = (card) => {
+    const data = tasksData.get(card.id);
+    if (data && data.epicId) return normalizeEpicId(data.epicId);
+    return readEpicFieldsFromCard(card).epicId;
+};
+
+const cardIsEpic = (card) => {
+    const data = tasksData.get(card.id);
+    if (data && data.isEpic) return true;
+    return readEpicFieldsFromCard(card).isEpic;
+};
+
+/** Семейный id эпика: из данных карточки или из id DOM. */
+const resolveEpicFamilyId = (epicCard) => {
+    if (!epicCard) return '';
+    const data = tasksData.get(epicCard.id);
+    if (data && data.epicId) return normalizeEpicId(data.epicId);
+    const fromDom = readEpicFieldsFromCard(epicCard);
+    if (fromDom.epicId) return normalizeEpicId(fromDom.epicId);
+    return normalizeEpicId(epicCard.id);
+};
+
+const isCardVisuallyHidden = (card) => {
+    if (!card) return true;
+    if (card.classList.contains('card__inactive') || card.classList.contains('card__search_hidden')) return true;
+    if (card.style.display === 'none') return true;
+    return false;
+};
+
+/** Только сама главная задача (не стопка и не дочерние). */
+const findEpicCardFromEventTarget = (target, board) => {
+    if (!target || !board) return null;
+    const epicCard = target.closest('.card--epic, .card.is-epic');
+    if (epicCard && board.contains(epicCard) && cardIsEpic(epicCard)) return epicCard;
+    return null;
+};
+
+const rectInOverlayHost = (host, rect) => {
+    const hostRect = host.getBoundingClientRect();
+    const scrollLeft = host.scrollLeft || 0;
+    const scrollTop = host.scrollTop || 0;
+    return {
+        left: rect.left - hostRect.left + scrollLeft,
+        top: rect.top - hostRect.top + scrollTop,
+        right: rect.right - hostRect.left + scrollLeft,
+        bottom: rect.bottom - hostRect.top + scrollTop,
+        width: rect.width,
+        height: rect.height,
+    };
+};
+
+/** Точки на обводках: выход с ближайшего края источника → вход на ближайший край цели. */
+const borderAnchorPoints = (fromRect, toRect) => {
+    const fromCx = fromRect.left + fromRect.width / 2;
+    const fromCy = fromRect.top + fromRect.height / 2;
+    const toCx = toRect.left + toRect.width / 2;
+    const toCy = toRect.top + toRect.height / 2;
+    const dx = toCx - fromCx;
+    const dy = toCy - fromCy;
+
+    let x1;
+    let y1;
+    let x2;
+    let y2;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+        // Горизонтально: через зазор между колонками, не поверх карточек.
+        if (dx >= 0) {
+            x1 = fromRect.right;
+            x2 = toRect.left;
+        } else {
+            x1 = fromRect.left;
+            x2 = toRect.right;
+        }
+        y1 = Math.min(Math.max(fromCy, fromRect.top + 4), fromRect.bottom - 4);
+        y2 = Math.min(Math.max(toCy, toRect.top + 4), toRect.bottom - 4);
+    } else {
+        if (dy >= 0) {
+            y1 = fromRect.bottom;
+            y2 = toRect.top;
+        } else {
+            y1 = fromRect.top;
+            y2 = toRect.bottom;
+        }
+        x1 = Math.min(Math.max(fromCx, fromRect.left + 4), fromRect.right - 4);
+        x2 = Math.min(Math.max(toCx, toRect.left + 4), toRect.right - 4);
+    }
+    return { x1, y1, x2, y2 };
+};
+
+const approxCubicLength = (x1, y1, cx1, cy1, cx2, cy2, x2, y2) => {
+    let len = 0;
+    let px = x1;
+    let py = y1;
+    for (let i = 1; i <= 24; i++) {
+        const t = i / 24;
+        const u = 1 - t;
+        const x = u * u * u * x1 + 3 * u * u * t * cx1 + 3 * u * t * t * cx2 + t * t * t * x2;
+        const y = u * u * u * y1 + 3 * u * u * t * cy1 + 3 * u * t * t * cy2 + t * t * t * y2;
+        len += Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+        px = x;
+        py = y;
+    }
+    return len;
+};
+
+const appendEpicConnectorPath = (svg, x1, y1, x2, y2) => {
+    const midX = (x1 + x2) / 2;
+    // Контрольные точки в середине зазора между колонками — линия идёт «коридором», не через карточки.
+    const cx1 = midX;
+    const cy1 = y1;
+    const cx2 = midX;
+    const cy2 = y2;
+    const d = 'M ' + x1 + ' ' + y1 + ' C ' + cx1 + ' ' + cy1 + ', ' + cx2 + ' ' + cy2 + ', ' + x2 + ' ' + y2;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('class', 'epic-link-path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    // Пунктир + сдвиг dashoffset: линия «вырастает» к цели, оставаясь штриховой.
+    const length = Math.max(approxCubicLength(x1, y1, cx1, cy1, cx2, cy2, x2, y2), 1);
+    path.style.strokeDasharray = '5 5';
+    path.style.strokeDashoffset = String(length);
+    svg.appendChild(path);
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+            path.style.strokeDashoffset = '0';
+        });
+    } else {
+        path.style.strokeDashoffset = '0';
+    }
+};
+
+/** Фокус семейства + пунктир к задачам в других колонках (только hover главной задачи) */
+const drawEpicHoverLinks = (epicCard) => {
+    clearEpicHoverLinks();
+    if (!epicCard || !cardIsEpic(epicCard) || isCardVisuallyHidden(epicCard)) return;
+
+    const epicId = resolveEpicFamilyId(epicCard);
+    if (!epicId) return;
+    const epicBlock = epicCard.closest('.kanban-block');
+    if (!epicBlock) return;
+
+    // Сразу выделяем стопку эпика и гасим чужие рамки — даже без удалённых задач.
+    applyEpicHoverFocus(epicCard);
+
+    const related = [];
+    document.querySelectorAll('.card').forEach((card) => {
+        if (card === epicCard) return;
+        if (isCardVisuallyHidden(card)) return;
+        if (cardIsEpic(card)) return;
+        if (normalizeEpicId(cardEpicId(card)) !== epicId) return;
+        const cardBlock = card.closest('.kanban-block');
+        if (!cardBlock || cardBlock === epicBlock) return;
+        related.push(card);
+    });
+    if (related.length === 0) return;
+
+    const colors = epicFocusColors();
+    related.forEach((card) => {
+        card.classList.add('card--epic-remote-link');
+        card.style.border = '2px solid ' + colors.active;
+        card.style.borderRadius = '0.85rem';
+    });
+
+    const overlay = getOrCreateEpicLinksOverlay();
+    const host = overlay.parentNode || getEpicOverlayHost();
+    const width = Math.max(host.scrollWidth || 0, host.clientWidth || 0, 1);
+    const height = Math.max(host.scrollHeight || 0, host.clientHeight || 0, 1);
+    overlay.style.display = 'block';
+    overlay.style.width = width + 'px';
+    overlay.style.height = height + 'px';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'epic-links-svg');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    overlay.appendChild(svg);
+
+    const sourceEl = epicCard.closest('.epic-stack') || epicCard;
+    const fromRect = rectInOverlayHost(host, sourceEl.getBoundingClientRect());
+
+    related.forEach((card) => {
+        const toRect = rectInOverlayHost(host, card.getBoundingClientRect());
+        const pts = borderAnchorPoints(fromRect, toRect);
+        appendEpicConnectorPath(svg, pts.x1, pts.y1, pts.x2, pts.y2);
+    });
+};
+
+const initEpicHoverLinks = () => {
+    const board = document.getElementById('kanban-board');
+    if (!board) return;
+    if (board.getAttribute('data-epic-hover-ready') === '1') return;
+    board.setAttribute('data-epic-hover-ready', '1');
+
+    // Только наведение на главную задачу (корону/карточку эпика), не на дочерние и не на всю стопку.
+    board.addEventListener('mouseover', (e) => {
+        const epicCard = findEpicCardFromEventTarget(e.target, board);
+        if (!epicCard) return;
+        const from = e.relatedTarget;
+        if (from && epicCard.contains(from)) return;
+        drawEpicHoverLinks(epicCard);
+    });
+
+    board.addEventListener('mouseout', (e) => {
+        const epicCard = findEpicCardFromEventTarget(e.target, board);
+        if (!epicCard) return;
+        const to = e.relatedTarget;
+        if (to && epicCard.contains(to)) return;
+        clearEpicHoverLinks();
+    });
+
+    window.addEventListener('scroll', clearEpicHoverLinks, true);
+    window.addEventListener('resize', clearEpicHoverLinks);
+};
+
+// Постоянная рамка только для эпика + его задач в одной колонке
+const arrangeEpicStacks = () => {
+    clearEpicHoverLinks();
+
+    // Карточка — эпик, если флаг isEpic или на неё ссылаются другие задачи
+    const referencedEpicIds = new Set();
+    tasksData.forEach((data) => {
+        const epicId = normalizeEpicId(data.epicId || '');
+        if (epicId && normalizeEpicId(data.idTask) !== epicId) referencedEpicIds.add(epicId);
+    });
+    tasksData.forEach((data, id) => {
+        const epicId = normalizeEpicId(data.epicId || '');
+        if (data.isEpic || referencedEpicIds.has(normalizeEpicId(id))) {
+            data.isEpic = true;
+            if (!epicId) data.epicId = normalizeEpicId(id);
+        }
+    });
+
+    document.querySelectorAll('.kanban-block').forEach((block) => {
+        Array.from(block.children).forEach((child) => {
+            if (!child.classList || !child.classList.contains('epic-stack')) return;
+            while (child.firstChild) {
+                block.insertBefore(child.firstChild, child);
+            }
+            block.removeChild(child);
+        });
+
+        const cards = Array.from(block.children).filter((el) => el.classList && el.classList.contains('card'));
+        cards.forEach((card) => {
+            const data = tasksData.get(card.id) || {};
+            const fromDom = readEpicFieldsFromCard(card);
+            const epicId = normalizeEpicId(data.epicId || fromDom.epicId || '');
+            const isEpic = !!(data.isEpic || fromDom.isEpic || referencedEpicIds.has(normalizeEpicId(card.id)));
+            syncEpicCardChrome(card, {
+                isEpic,
+                epicId: epicId || (isEpic ? normalizeEpicId(card.id) : ''),
+                epicCode: data.epicCode !== undefined ? (data.epicCode || '') : fromDom.epicCode,
+                epicName: data.epicName !== undefined ? (data.epicName || '') : fromDom.epicName,
+                taskCode: data.taskCode !== undefined ? (data.taskCode || '') : fromDom.taskCode,
+            });
+            if (tasksData.has(card.id)) {
+                const stored = tasksData.get(card.id);
+                stored.isEpic = isEpic;
+                stored.epicId = epicId || (isEpic ? normalizeEpicId(card.id) : '');
+            }
+        });
+
+        const epicCards = cards.filter((card) => cardIsEpic(card));
+        epicCards.forEach((epicCard) => {
+            const epicId = resolveEpicFamilyId(epicCard);
+            if (!epicId) return;
+
+            const children = cards.filter((card) => {
+                if (card === epicCard) return false;
+                if (cardIsEpic(card)) return false;
+                return normalizeEpicId(cardEpicId(card)) === epicId;
+            });
+
+            // Задачи в других колонках без эпика постоянно не обводим;
+            // рамка эпика нужна, если рядом есть его задачи или есть удалённые (для линии).
+            let hasRemoteChildren = false;
+            if (children.length === 0) {
+                document.querySelectorAll('.card').forEach((card) => {
+                    if (hasRemoteChildren || card === epicCard || isCardVisuallyHidden(card)) return;
+                    if (cardIsEpic(card)) return;
+                    if (normalizeEpicId(cardEpicId(card)) !== epicId) return;
+                    if (card.closest('.kanban-block') === block) return;
+                    hasRemoteChildren = true;
+                });
+            }
+            if (children.length === 0 && !hasRemoteChildren) return;
+
+            children.sort((a, b) => {
+                const dataA = tasksData.get(a.id) || {};
+                const dataB = tasksData.get(b.id) || {};
+                return compareEpicChildTasks(
+                    {
+                        urgencyId: dataA.urgencyId || a.getAttribute('urgencyId') || '',
+                        taskCode: dataA.taskCode || a.getAttribute('taskCode') || '',
+                    },
+                    {
+                        urgencyId: dataB.urgencyId || b.getAttribute('urgencyId') || '',
+                        taskCode: dataB.taskCode || b.getAttribute('taskCode') || '',
+                    }
+                );
+            });
+
+            const stack = document.createElement('div');
+            stack.className = 'epic-stack';
+            stack.setAttribute('data-epic-id', epicId);
+            // Дублируем рамку инлайном — в поле HTML 1С CSS иногда не успевает/не применяется к новым узлам.
+            stack.style.display = 'block';
+            stack.style.border = '2px solid #8a8a8a';
+            stack.style.borderRadius = '0.85rem';
+            stack.style.padding = '0.45rem 0.5rem 0.6rem';
+            stack.style.marginTop = '1rem';
+            stack.style.boxSizing = 'border-box';
+            epicCard.parentNode.insertBefore(stack, epicCard);
+            stack.appendChild(epicCard);
+            children.forEach((child) => stack.appendChild(child));
+        });
+    });
+};
+
 // Перемещает карточку в нужную колонку (статус), учитывая текущую группировку
 const moveCardToStatus = (card, statusId) => {
     let targetBlock = null;
@@ -473,7 +1016,8 @@ const moveCardToStatus = (card, statusId) => {
         targetBlock = document.getElementById(statusId);
     }
 
-    if (targetBlock && card.parentElement !== targetBlock) {
+    const currentBlock = card.closest('.kanban-block');
+    if (targetBlock && currentBlock !== targetBlock) {
         targetBlock.appendChild(card);
         const taskData = tasksData.get(card.id);
         if (taskData) taskData.status = statusId;
@@ -504,6 +1048,14 @@ const createCardFromData = (data) => {
     if (urgencyClass) card.classList.add(urgencyClass);
 
     if (data.isBug) card.classList.add('card-type-bug');
+    if (data.isEpic) card.classList.add('is-epic');
+    const token = epicClassToken(data.epicId);
+    if (token) {
+        try { card.classList.add(token); } catch (err) { /* ignore */ }
+    }
+
+    if (data.urgencyId) card.setAttribute('urgencyId', data.urgencyId);
+    card.setAttribute('isBug', data.isBug ? 'true' : 'false');
 
     const projectTitle = (data.project && projectsList.length > 0)
         ? (projectsList.find(p => p.id === data.project) || {}).name || ''
@@ -528,6 +1080,14 @@ const createCardFromData = (data) => {
             photoHtml +
         '</div>' +
         '<div class="card__text">' + urgencyWrapHtml + '<span>' + (data.card__text || '') + '</span></div>';
+
+    syncEpicCardChrome(card, {
+        isEpic: !!data.isEpic,
+        epicId: data.epicId || '',
+        epicCode: data.epicCode || '',
+        epicName: data.epicName || '',
+        taskCode: data.taskCode || '',
+    });
 
     return card;
 };
@@ -573,6 +1133,10 @@ const processTask = (taskData) => {
     const { idTask, status } = taskData;
     if (!idTask) return;
 
+    if (taskData.epicId !== undefined) taskData.epicId = normalizeEpicId(taskData.epicId);
+    if (taskData.isEpic !== undefined) taskData.isEpic = parseBoolFlag(taskData.isEpic);
+    if (taskData.isEpic && !taskData.epicId) taskData.epicId = normalizeEpicId(idTask);
+
     const existing = tasksData.get(idTask);
     if (existing) {
         Object.keys(taskData).forEach(key => {
@@ -582,14 +1146,22 @@ const processTask = (taskData) => {
         tasksData.set(idTask, Object.assign({}, taskData));
     }
 
+    const stored = tasksData.get(idTask);
     const cardInDOM = document.getElementById(idTask);
     if (cardInDOM) {
         updateCardClasses(cardInDOM, taskData.project, taskData.user, taskData.user_name, taskData.urgencyId, taskData.isBug);
         updateCardContent(cardInDOM, taskData.card__link_href, taskData.card__link_name,
             taskData.card__photo, taskData.alt, taskData.card__text, taskData.fullnameobjecttask);
+        syncEpicCardChrome(cardInDOM, {
+            isEpic: !!stored.isEpic,
+            epicId: stored.epicId || '',
+            epicCode: stored.epicCode || '',
+            epicName: stored.epicName || '',
+            taskCode: stored.taskCode || '',
+        });
         if (status) moveCardToStatus(cardInDOM, status);
     } else if (status) {
-        const card = createCardFromData(tasksData.get(idTask));
+        const card = createCardFromData(stored);
         const targetBlock = findTargetBlockForNewCard(card, status);
         if (targetBlock) {
             targetBlock.appendChild(card);
@@ -621,8 +1193,8 @@ const collectCardsData = () => {
         const textSpan = card.querySelector('.card__text span');
 
         const urgencyId = card.getAttribute('urgencyId') || undefined;
-        const isBugAttr = card.getAttribute('isBug');
-        const isBug = isBugAttr === 'Да' || isBugAttr === 'true' || isBugAttr === '1';
+        const isBug = parseBoolFlag(card.getAttribute('isBug'));
+        const epicFields = readEpicFieldsFromCard(card);
 
         tasksData.set(card.id, {
             idTask: card.id,
@@ -631,6 +1203,11 @@ const collectCardsData = () => {
             user_name: classList.find(c => c.startsWith('user_name')) || '',
             urgencyId,
             isBug,
+            isEpic: epicFields.isEpic,
+            epicId: epicFields.epicId,
+            epicCode: epicFields.epicCode,
+            epicName: epicFields.epicName,
+            taskCode: epicFields.taskCode,
             fullnameobjecttask: card.getAttribute('fullNameObjectTask') || '',
             card__link_href: link ? link.getAttribute('href') : '',
             card__link_name: link ? link.textContent : '',
@@ -658,6 +1235,7 @@ const buildGroupBlocks = (content, tasks) => {
 
         content.appendChild(block);
     });
+    safeArrangeEpicStacks();
 };
 
 // Drag & Drop для режима группировки: запрещает перенос между группами-проектами,
@@ -700,10 +1278,10 @@ const setupDragDropForGroups = () => {
             if (!draggedElement) return;
 
             const fullNameObjectTask = draggedElement.getAttribute('fullNameObjectTask');
-            const lastStatus = draggedElement.parentElement;
+            const lastStatus = draggedElement.closest('.kanban-block');
             if (block === lastStatus) return;
 
-            const sourceGroup = lastStatus.closest('.group');
+            const sourceGroup = lastStatus ? lastStatus.closest('.group') : null;
             const targetGroup = block.closest('.group');
 
             if (currentGroupingType === 'project' && sourceGroup && targetGroup) {
@@ -713,6 +1291,7 @@ const setupDragDropForGroups = () => {
             }
 
             block.appendChild(draggedElement);
+            safeArrangeEpicStacks();
 
             const idNewStatus = block.id;
             const fullNameObjectStatus = block.getAttribute('fullNameObjectStatus');
@@ -805,10 +1384,11 @@ const setupDragDrop = () => {
             if (!draggedElement) return;
 
             const fullNameObjectTask = draggedElement.getAttribute('fullNameObjectTask');
-            const lastStatus = draggedElement.parentElement;
+            const lastStatus = draggedElement.closest('.kanban-block');
             if (block === lastStatus) return;
 
             block.appendChild(draggedElement);
+            safeArrangeEpicStacks();
 
             const idNewStatus = block.id;
             const fullNameObjectStatus = block.getAttribute('fullNameObjectStatus');
@@ -851,6 +1431,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     saveStatusBlocks();
     collectCardsData();
+    // arrangeEpicStacks — только после полной инициализации (см. конец DOMContentLoaded),
+    // иначе ошибка эпиков блокирует фильтры и все карточки остаются card__inactive.
 
     // Закрывает все выпадающие меню, кроме переданного (except)
     const closeAllDropdowns = (except) => {
@@ -1542,6 +2124,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetBlock = document.getElementById(data.status);
             if (targetBlock) targetBlock.appendChild(createCardFromData(data));
         });
+        safeArrangeEpicStacks();
 
         setupDragDrop();
         setupCardDrag();
@@ -2218,6 +2801,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             applyBoardSettings(data);
+            safeArrangeEpicStacks();
             syncToolbarFiltersVisibilityFn();
         },
 
@@ -2228,7 +2812,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (executorCtrl) { executorCtrl.populateMenu(); executorCtrl.applyFilter(); }
             if (urgencyCtrl) urgencyCtrl.populateMenu();
+            collectCardsData();
             initGroupCollapse();
+            try { initEpicHoverLinks(); } catch (e) { console.error('initEpicHoverLinks failed', e); }
+            safeArrangeEpicStacks();
             RecalculateKanbanBlock();
             syncToolbarFiltersVisibilityFn();
         },
@@ -2355,6 +2942,11 @@ document.addEventListener('DOMContentLoaded', () => {
         catch (e) { console.error('board-settings: Failed to parse JSON:', e); }
     }
 
+    try { initEpicHoverLinks(); } catch (e) { console.error('initEpicHoverLinks failed', e); }
+    safeArrangeEpicStacks();
+    // Повтор после фильтров/раскладки 1С: в поле HTML DOM иногда дособирается чуть позже.
+    setTimeout(() => { safeArrangeEpicStacks(); }, 0);
+    setTimeout(() => { safeArrangeEpicStacks(); }, 250);
     syncToolbarFiltersVisibilityFn();
     RecalculateKanbanBlock();
 });
