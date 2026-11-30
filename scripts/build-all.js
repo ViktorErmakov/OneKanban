@@ -51,18 +51,14 @@ function fail(msg) {
     process.exit(1);
 }
 
-function resolveCmd(command) {
-    if (process.platform === 'win32' && command === 'npm') return 'npm.cmd';
-    if (process.platform === 'win32' && command === 'git') return 'git.exe';
-    return command;
-}
-
 function run(command, cwd, extraArgs = []) {
-    const cmd = resolveCmd(command);
-    const result = spawnSync(cmd, extraArgs, {
+    // На Windows npm/git — .cmd-обёртки: без shell часто EINVAL; с shell:true достаточно имени «npm»/«git».
+    const isWin = process.platform === 'win32';
+    const result = spawnSync(command, extraArgs, {
         cwd,
         stdio: 'inherit',
         env: process.env,
+        shell: isWin,
         windowsHide: true,
     });
     if (result.error) {
@@ -74,9 +70,11 @@ function run(command, cwd, extraArgs = []) {
 }
 
 function runGit(gitArgs, cwd = ROOT) {
-    const result = spawnSync(resolveCmd('git'), gitArgs, {
+    const isWin = process.platform === 'win32';
+    const result = spawnSync('git', gitArgs, {
         cwd,
         encoding: 'utf8',
+        shell: isWin,
         windowsHide: true,
     });
     if (result.error) {
