@@ -145,6 +145,23 @@ function emptyDirExceptGit(dir) {
     }
 }
 
+function commitsAheadOfOriginGhPages() {
+    // origin/gh-pages может быть недоступен без сети/ключей — тогда считаем, что push нужен.
+    const result = spawnSync(
+        'git',
+        ['rev-list', '--count', 'origin/gh-pages..gh-pages'],
+        {
+            cwd: ROOT,
+            encoding: 'utf8',
+            shell: process.platform === 'win32',
+            windowsHide: true,
+        }
+    );
+    if (result.status !== 0) return 1;
+    return parseInt((result.stdout || '0').trim(), 10) || 0;
+}
+
+/** @returns {{ committed: boolean, pushed: boolean }} */
 function publishGhPages() {
     if (!fs.existsSync(DOCS_BUILD)) {
         fail('Нет documentation/build — сначала соберите документацию');
@@ -169,6 +186,9 @@ function publishGhPages() {
     console.log(`Временная копия build → ${staging}`);
     copyDirContents(DOCS_BUILD, staging);
 
+    let committed = false;
+    let pushed = false;
+
     try {
         runGit(['switch', 'gh-pages']);
         emptyDirExceptGit(ROOT);
@@ -177,21 +197,34 @@ function publishGhPages() {
         runGit(['add', '-A']);
         const staged = runGit(['status', '--porcelain']);
         if (!staged) {
-            console.log('На gh-pages нет изменений относительно текущей публикации.');
+            console.log('Новых файлов для коммита нет (локальный gh-pages уже совпадает с build).');
         } else {
             runGit(['commit', '-m', 'Update documentation site']);
-            if (NO_PUSH) {
-                console.log('Коммит создан. Push пропущен (--no-push).');
-            } else {
-                log('git push origin gh-pages');
-                run('git', ROOT, ['push', 'origin', 'gh-pages']);
-            }
+            committed = true;
+        }
+
+        const ahead = commitsAheadOfOriginGhPages();
+        if (NO_PUSH) {
+            console.log(
+                committed
+                    ? 'Коммит создан. Push пропущен (--no-push).'
+                    : `Push пропущен (--no-push). Локально gh-pages впереди origin на ${ahead} коммит(ов).`
+            );
+        } else if (committed || ahead > 0) {
+            // Даже без нового коммита пушим незапушенные локальные коммиты.
+            log(`git push origin gh-pages (ahead=${ahead}${committed ? ', +новый коммит' : ''})`);
+            run('git', ROOT, ['push', 'origin', 'gh-pages']);
+            pushed = true;
+        } else {
+            console.log('Нечего пушить: локальный gh-pages совпадает с origin/gh-pages.');
         }
     } finally {
         runGit(['switch', startBranch]);
         fs.rmSync(staging, { recursive: true, force: true });
         console.log(`Вернулись на ветку ${startBranch}`);
     }
+
+    return { committed, pushed };
 }
 
 function main() {
@@ -209,11 +242,12 @@ function main() {
         buildDocs();
     }
 
+    let publishResult = null;
     if (PUBLISH) {
         if (BOARD_ONLY) {
             fail('--publish нельзя с --board-only (нужен documentation/build)');
         }
-        publishGhPages();
+        publishResult = publishGhPages();
     }
 
     log('Готово');
@@ -225,7 +259,15 @@ function main() {
         console.log(`Демо: ${path.join(DOCS_DIR, 'static', 'demo-board', 'index.html')}`);
     }
     if (PUBLISH && !NO_PUSH) {
-        console.log('Документация запушена в gh-pages: https://viktorermakov.github.io/OneKanban/');
+        if (publishResult && publishResult.pushed) {
+            console.log('Документация запушена в gh-pages: https://viktorermakov.github.io/OneKanban/');
+        } else {
+            console.log(
+                'Внимание: push на origin/gh-pages не выполнен. Локальный коммит мог остаться только у вас.\n' +
+                    'Проверьте SSH-доступ и выполните вручную:\n' +
+                    '  git push origin gh-pages'
+            );
+        }
     }
 }
 
