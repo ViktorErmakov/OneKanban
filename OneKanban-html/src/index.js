@@ -629,25 +629,23 @@ const getOrCreateEpicLinksOverlay = () => {
     return overlay;
 };
 
-const epicDefaultFrameColor = () => {
-    return document.querySelector('.wrapper.dark-theme') ? '#8e8e8e' : '#8a8a8a';
-};
+/** Рамка стопки есть только в разметке: без наведения она прозрачная, место не прыгает. */
+const EPIC_STACK_BORDER_IDLE = '2px solid transparent';
 
-/** Активный эпик — чуть контрастнее; чужие рамки приглушаем (ширину 2px оставляем). */
+/** Цвет рамки, пока курсор на главной задаче. */
 const epicFocusColors = () => {
     if (document.querySelector('.wrapper.dark-theme')) {
-        return { active: '#b0c4d4', muted: 'rgba(142, 142, 142, 0.22)', link: '#b0c4d4' };
+        return { active: '#b0c4d4' };
     }
-    return { active: '#5b6e82', muted: 'rgba(138, 138, 138, 0.2)', link: '#5b6e82' };
+    return { active: '#5b6e82' };
 };
 
 const clearEpicHoverFocus = () => {
     const board = document.getElementById('kanban-board');
     if (board) board.classList.remove('kanban-board--epic-focus');
-    const defaultColor = epicDefaultFrameColor();
     document.querySelectorAll('.epic-stack').forEach((stack) => {
         stack.classList.remove('epic-stack--active');
-        stack.style.border = '2px solid ' + defaultColor;
+        stack.style.border = EPIC_STACK_BORDER_IDLE;
     });
     document.querySelectorAll('.card.card--epic-remote-link').forEach((card) => {
         card.classList.remove('card--epic-remote-link');
@@ -665,7 +663,7 @@ const clearEpicHoverLinks = () => {
     clearEpicHoverFocus();
 };
 
-/** Подсветить семейство эпика и приглушить остальные стопки на доске. */
+/** Рамка только у стопки той главной задачи, на которую навели. Остальные без обводки. */
 const applyEpicHoverFocus = (epicCard) => {
     const board = document.getElementById('kanban-board');
     if (board) board.classList.add('kanban-board--epic-focus');
@@ -674,7 +672,7 @@ const applyEpicHoverFocus = (epicCard) => {
     document.querySelectorAll('.epic-stack').forEach((stack) => {
         const isActive = stack === activeStack;
         stack.classList.toggle('epic-stack--active', isActive);
-        stack.style.border = '2px solid ' + (isActive ? colors.active : colors.muted);
+        stack.style.border = isActive ? ('2px solid ' + colors.active) : EPIC_STACK_BORDER_IDLE;
     });
 };
 
@@ -729,42 +727,21 @@ const rectInOverlayHost = (host, rect) => {
     };
 };
 
-/** Точки на обводках: выход с ближайшего края источника → вход на ближайший край цели. */
+/**
+ * Колонки стоят в ряд, поэтому линия всегда выходит в боковой зазор.
+ * Верх/низ стопки не используем: у высокой стопки такая линия ложится вдоль кромки и теряется.
+ */
 const borderAnchorPoints = (fromRect, toRect) => {
     const fromCx = fromRect.left + fromRect.width / 2;
-    const fromCy = fromRect.top + fromRect.height / 2;
     const toCx = toRect.left + toRect.width / 2;
+    const fromCy = fromRect.top + fromRect.height / 2;
     const toCy = toRect.top + toRect.height / 2;
-    const dx = toCx - fromCx;
-    const dy = toCy - fromCy;
-
-    let x1;
-    let y1;
-    let x2;
-    let y2;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-        // Горизонтально: через зазор между колонками, не поверх карточек.
-        if (dx >= 0) {
-            x1 = fromRect.right;
-            x2 = toRect.left;
-        } else {
-            x1 = fromRect.left;
-            x2 = toRect.right;
-        }
-        y1 = Math.min(Math.max(fromCy, fromRect.top + 4), fromRect.bottom - 4);
-        y2 = Math.min(Math.max(toCy, toRect.top + 4), toRect.bottom - 4);
-    } else {
-        if (dy >= 0) {
-            y1 = fromRect.bottom;
-            y2 = toRect.top;
-        } else {
-            y1 = fromRect.top;
-            y2 = toRect.bottom;
-        }
-        x1 = Math.min(Math.max(fromCx, fromRect.left + 4), fromRect.right - 4);
-        x2 = Math.min(Math.max(toCx, toRect.left + 4), toRect.right - 4);
+    const y1 = Math.min(Math.max(fromCy, fromRect.top + 4), fromRect.bottom - 4);
+    const y2 = Math.min(Math.max(toCy, toRect.top + 4), toRect.bottom - 4);
+    if (toCx < fromCx) {
+        return { x1: fromRect.left, y1, x2: toRect.right, y2 };
     }
-    return { x1, y1, x2, y2 };
+    return { x1: fromRect.right, y1, x2: toRect.left, y2 };
 };
 
 const approxCubicLength = (x1, y1, cx1, cy1, cx2, cy2, x2, y2) => {
@@ -784,15 +761,33 @@ const approxCubicLength = (x1, y1, cx1, cy1, cx2, cy2, x2, y2) => {
 };
 
 const appendEpicConnectorPath = (svg, x1, y1, x2, y2) => {
-    const midX = (x1 + x2) / 2;
-    // Контрольные точки в середине зазора между колонками — линия идёт «коридором», не через карточки.
-    const cx1 = midX;
-    const cy1 = y1;
-    const cx2 = midX;
-    const cy2 = y2;
+    const goingLeft = x2 < x1;
+    let cx1;
+    let cy1;
+    let cx2;
+    let cy2;
+    if (goingLeft) {
+        // Боковые точки стоят в узком зазоре: прямая между ними почти не видна.
+        // Уводим дугу влево и вниз, в пустое поле колонки с задачей.
+        const drop = 96;
+        const reach = 130;
+        const bowX = Math.max(12, Math.min(x1, x2) - reach);
+        const bowY = Math.max(y1, y2) + drop;
+        cx1 = bowX;
+        cy1 = y1 + (bowY - y1) * 0.35;
+        cx2 = bowX;
+        cy2 = bowY;
+    } else {
+        const midX = (x1 + x2) / 2;
+        // Вправо контрольные точки в зазоре: линия идёт «коридором», не через карточки.
+        cx1 = midX;
+        cy1 = y1;
+        cx2 = midX;
+        cy2 = y2;
+    }
     const d = 'M ' + x1 + ' ' + y1 + ' C ' + cx1 + ' ' + cy1 + ', ' + cx2 + ' ' + cy2 + ', ' + x2 + ' ' + y2;
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', 'epic-link-path');
+    path.setAttribute('class', goingLeft ? 'epic-link-path epic-link-path--arc' : 'epic-link-path');
     path.setAttribute('d', d);
     path.setAttribute('fill', 'none');
     // Пунктир + сдвиг dashoffset: линия «вырастает» к цели, оставаясь штриховой.
@@ -856,12 +851,16 @@ const drawEpicHoverLinks = (epicCard) => {
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     overlay.appendChild(svg);
 
-    const sourceEl = epicCard.closest('.epic-stack') || epicCard;
-    const fromRect = rectInOverlayHost(host, sourceEl.getBoundingClientRect());
+    const stackEl = epicCard.closest('.epic-stack') || epicCard;
+    const stackRect = rectInOverlayHost(host, stackEl.getBoundingClientRect());
+    const epicRect = rectInOverlayHost(host, epicCard.getBoundingClientRect());
 
     related.forEach((card) => {
         const toRect = rectInOverlayHost(host, card.getBoundingClientRect());
-        const pts = borderAnchorPoints(fromRect, toRect);
+        const targetIsLeft = (toRect.left + toRect.width / 2) < (epicRect.left + epicRect.width / 2);
+        // Влево дуга выходит из самой карточки с короной. Вправо оставляем край стопки:
+        // вертикальный отрезок в зазоре так длиннее и заметнее.
+        const pts = borderAnchorPoints(targetIsLeft ? epicRect : stackRect, toRect);
         appendEpicConnectorPath(svg, pts.x1, pts.y1, pts.x2, pts.y2);
     });
 };
@@ -951,8 +950,8 @@ const arrangeEpicStacks = () => {
                 return normalizeEpicId(cardEpicId(card)) === epicId;
             });
 
-            // Задачи в других колонках без эпика постоянно не обводим;
-            // рамка эпика нужна, если рядом есть его задачи или есть удалённые (для линии).
+            // Задачи в других колонках без наведения не обводим.
+            // Стопка нужна для сортировки рядом стоящих задач и как якорь линии к удалённым.
             let hasRemoteChildren = false;
             if (children.length === 0) {
                 document.querySelectorAll('.card').forEach((card) => {
@@ -985,7 +984,7 @@ const arrangeEpicStacks = () => {
             stack.setAttribute('data-epic-id', epicId);
             // Дублируем рамку инлайном — в поле HTML 1С CSS иногда не успевает/не применяется к новым узлам.
             stack.style.display = 'block';
-            stack.style.border = '2px solid #8a8a8a';
+            stack.style.border = EPIC_STACK_BORDER_IDLE;
             stack.style.borderRadius = '0.85rem';
             stack.style.padding = '0.45rem 0.5rem 0.6rem';
             stack.style.marginTop = '1rem';

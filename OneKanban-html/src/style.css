@@ -646,7 +646,7 @@ body {
     display: block;
     margin-top: 1rem;
     padding: 0.45rem 0.5rem 0.6rem;
-    border: 2px solid var(--epic-frame);
+    border: 2px solid transparent;
     border-radius: 0.85rem;
     background-color: transparent;
     box-sizing: border-box;
@@ -666,13 +666,13 @@ body {
     margin-top: 0;
 }
 
-/* При наведении на главную: чужие стопки почти без рамки, активная — контрастнее */
+/* Рамка стопки только у главной задачи под курсором. */
 #kanban-board.kanban-board--epic-focus .epic-stack:not(.epic-stack--active) {
-    border-color: rgba(138, 138, 138, 0.2);
+    border-color: transparent;
 }
 
 .wrapper.dark-theme #kanban-board.kanban-board--epic-focus .epic-stack:not(.epic-stack--active) {
-    border-color: rgba(142, 142, 142, 0.22);
+    border-color: transparent;
 }
 
 #kanban-board.kanban-board--epic-focus .epic-stack--active {
@@ -736,6 +736,12 @@ body {
     opacity: 0.7;
     -webkit-transition: stroke-dashoffset 0.45s ease-out;
     transition: stroke-dashoffset 0.45s ease-out;
+}
+
+/* Дуга влево идёт по полю колонки, поэтому нужна плотнее, чем короткая черта в зазоре. */
+.epic-link-path--arc {
+    stroke-width: 2;
+    opacity: 0.95;
 }
 
 

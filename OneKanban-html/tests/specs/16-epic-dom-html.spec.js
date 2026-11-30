@@ -77,18 +77,19 @@ async function openBoardFromDomAttributes(page) {
 }
 
 test.describe('Эпики только по HTML-атрибутам (как из 1С)', () => {
-    test('из data-epic-id / is-epic / epictask собирается видимая рамка', async ({ page }) => {
+    test('из data-epic-id / is-epic / epictask собирается стопка без рамки', async ({ page }) => {
         const ids = await openBoardFromDomAttributes(page);
 
         const stack = page.locator('#status-registered .epic-stack');
         await expect(stack).toHaveCount(1);
         await expect(stack).toBeVisible();
 
-        const borderOk = await stack.evaluate((el) => {
+        const borderHidden = await stack.evaluate((el) => {
             const style = window.getComputedStyle(el);
-            return parseFloat(style.borderTopWidth || '0') >= 1 || /solid/i.test(el.style.border || '');
+            const color = style.borderTopColor || '';
+            return color === 'rgba(0, 0, 0, 0)' || color === 'transparent';
         });
-        expect(borderOk).toBeTruthy();
+        expect(borderHidden).toBeTruthy();
 
         await expect(stack.locator('.card')).toHaveCount(2);
         await expect(page.locator(`#task${ids.epicUuid}`)).toHaveClass(/card--epic/);

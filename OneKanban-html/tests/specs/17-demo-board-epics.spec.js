@@ -30,7 +30,7 @@ test.describe('Эпики в фикстуре демо (four-projects)', () => {
 
         const firstStack = page.locator(`#${STATUS_REGISTERED} .epic-stack`);
         await expect(firstStack).toHaveCount(1);
-        expect(await stackBorderVisible(firstStack)).toBeTruthy();
+        expect(await stackBorderVisible(firstStack)).toBeFalsy();
 
         const stackedIds = await firstStack.locator('.card').evaluateAll((cards) => cards.map((c) => c.id));
         expect(stackedIds[0]).toBe(EPIC1);
@@ -46,6 +46,7 @@ test.describe('Эпики в фикстуре демо (four-projects)', () => {
         await page.locator(`#${EPIC1}`).hover();
         await expect(page.locator('#kanban-board')).toHaveClass(/kanban-board--epic-focus/);
         await expect(page.locator(`#${STATUS_REGISTERED} .epic-stack`)).toHaveClass(/epic-stack--active/);
+        expect(await stackBorderVisible(page.locator(`#${STATUS_REGISTERED} .epic-stack`))).toBeTruthy();
         await expect(page.locator('#epic-links-overlay .epic-link-path')).toHaveCount(1);
         await expect(page.locator(`#${EPIC1_CHILD_REMOTE}`)).toHaveClass(/card--epic-remote-link/);
 

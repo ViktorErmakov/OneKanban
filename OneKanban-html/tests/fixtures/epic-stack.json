@@ -23,6 +23,7 @@
     }
   },
   "statuses": [
+    { "id": "status-backlog", "name": "Бэклог", "fullName": "Справочник.канбан_СтатусыЗадач" },
     { "id": "status-registered", "name": "Зарегистрирована", "fullName": "Справочник.канбан_СтатусыЗадач", "hasAddButton": true },
     { "id": "status-progress", "name": "В процессе выполнения", "fullName": "Справочник.канбан_СтатусыЗадач" }
   ],
@@ -146,6 +147,26 @@
       "card__photo": "",
       "alt": "Иванов",
       "card__text": "Задача эпика в другой колонке"
+    },
+    {
+      "idTask": "task-child-left-column",
+      "status": "status-backlog",
+      "project": "project-epic-1",
+      "user": "user-a",
+      "user_name": "user_nameИванов",
+      "urgencyId": "",
+      "isBug": false,
+      "isEpic": false,
+      "epicId": "task-epic-main",
+      "epicCode": "10",
+      "epicName": "Главный эпик",
+      "taskCode": "9",
+      "fullnameobjecttask": "Справочник.канбан_Задачи",
+      "card__link_href": "#child9",
+      "card__link_name": "Задача №9",
+      "card__photo": "",
+      "alt": "Иванов",
+      "card__text": "Задача эпика слева от главной"
     }
   ]
 }
