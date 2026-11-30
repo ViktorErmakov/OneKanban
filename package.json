@@ -1,0 +1,11 @@
+{
+  "name": "kanban-for-1c",
+  "private": true,
+  "description": "Оркестрация сборки OneKanban-html, макета доски и сайта документации",
+  "scripts": {
+    "build": "node scripts/build-all.js",
+    "build:board": "node scripts/build-all.js --board-only",
+    "build:docs": "node scripts/build-all.js --docs-only",
+    "build:publish": "node scripts/build-all.js --publish"
+  }
+}

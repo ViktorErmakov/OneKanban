@@ -8,7 +8,50 @@
 
 Рядом развиваются ![OneSniffer](documentation/static/img/logos/onesniffer.png) [OneSniffer](https://github.com/ViktorErmakov/OneSniffer) — HTTP внутри 1С: запрос, ответ, повтор и curl ([Инфостарт](https://infostart.ru/1c/tools/2747087/)) — и ![Conversion 3 Plus](documentation/static/img/logos/conversion.png) [Conversion 3 Plus](https://github.com/ViktorErmakov/Conversion-3-Plus) — консоль кода в Конвертации данных 3.1 ([Инфостарт](https://infostart.ru/public/1289837/)).
 
-Сборка фронта и эталонов YAXUnit: каталог **`OneKanban-html`**, команды **`npm run build`**, **`npm run yaxunit:apply-snapshots`**; после переноса снимков в EDT обновите проект **`Управление_задачами.YAXUNIT`** (F5) — см. **`documentation/docs/Разработка/Сборка-OneKanban-html.md`** и **`yaxunit-html-snapshots/README.md`**.
+## Сборка
+
+Из **корня** репозитория одной командой (фронт → демо → `Template.bin` → сайт документации):
+
+```powershell
+cd D:\Repo\Kanban_for_1C
+npm run build
+```
+
+Скрипт [`scripts/build-all.js`](scripts/build-all.js) сам делает `npm install` в подпроектах (если нужно), собирает **`OneKanban-html`**, копирует `dist/index.html` в макет **`ШаблонКанбанДоскаHTML/Template.bin`**, затем собирает **`documentation`** в `documentation/build`.
+
+Полезные варианты:
+
+```powershell
+npm run build -- --skip-install   # не вызывать npm install
+npm run build:board               # только доска + Template.bin + demo
+npm run build:docs                # только documentation (нужна уже свежая demo)
+npm run build:publish             # сборка + выкладка в ветку gh-pages + push
+npm run build:publish -- --no-push  # commit на gh-pages без push
+```
+
+`--publish` требует **чистого** git-дерева (без незакоммиченных правок), переключается на `gh-pages`, заменяет корень ветки содержимым `documentation/build`, коммитит, пушит и возвращает исходную ветку. Запускать из **корня** репозитория, не из `documentation/`.
+
+После обновления `Template.bin` в EDT обновите ресурсы макета / перезапустите, как обычно.
+
+Проверка фронта отдельно: `cd OneKanban-html` → `npm test`.  
+Эталоны YAXUnit: `npm run yaxunit:apply-snapshots` в `OneKanban-html`, затем F5 на **`Управление_задачами.YAXUNIT`** — см. [`documentation/docs/Разработка/Сборка-OneKanban-html.md`](documentation/docs/Разработка/Сборка-OneKanban-html.md).
+
+### Ручная публикация на gh-pages (если скрипт не сработал)
+
+1. Собрать сайт (из корня `npm run build` или вручную: `OneKanban-html` → `npm run build`, затем `documentation` → `npm run build`).
+2. Скопировать **содержимое** `documentation/build` во **временную папку вне репозитория** (например `D:\Temp\onekanban-docs-build`).
+3. Переключиться на ветку: `git switch gh-pages`.
+4. Заменить файлы в **корне** ветки содержимым временной папки (`.git` не трогать).
+5. Закоммитить и запушить:
+   ```powershell
+   git add -A
+   git commit -m "Update documentation site"
+   git push origin gh-pages
+   ```
+6. Вернуться на рабочую ветку: `git switch main` (или ваша ветка).
+
+Живой сайт: https://viktorermakov.github.io/OneKanban/  
+Краткая памятка по документации: [`documentation/README.md`](documentation/README.md).
 
 ![image](https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg)
 https://infostart.ru/1c/tools/2398094

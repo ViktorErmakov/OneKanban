@@ -1,33 +1,48 @@
-# Website
+# Сайт документации OneKanban
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+Сайт на [Docusaurus](https://docusaurus.io/). Исходники — этот каталог; демо-доска подтягивается из сборки **`OneKanban-html`**.
 
-### Installation
+## Рекомендуемый способ (из корня репозитория)
 
-```
-$ npm install
-```
-
-### Local Development
-
-```
-$ npm start
+```powershell
+cd D:\Repo\Kanban_for_1C
+npm run build              # доска + Template.bin + demo + documentation/build
+npm run build:publish      # то же + выкладка на gh-pages (нужен чистый git)
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+Подробности флагов — в [корневом README](../README.md#сборка) и [`scripts/build-all.js`](../scripts/build-all.js).
 
-### Build
+## Локальный просмотр только документации
 
+Свежая демо-доска:
+
+```powershell
+cd ..\OneKanban-html
+npm run build
+cd ..\documentation
+npm install
+npm start
 ```
+
+## Ручная сборка только этого каталога
+
+```powershell
+cd documentation
+npm install
 npm run build
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+Результат: **`build/`**. Демо: `/demo-board/` (из `static/demo-board`, обновляется при сборке `OneKanban-html`).
 
-После сборки проекта, нужно изменить ветку на gh-pages, там скопировать содержимое build в корень ветки, сделать коммит.
+## Ручная публикация на gh-pages (запасной вариант)
 
-Собрать на main: npx docusaurus build
-Скопировать build во временную папку (вне репозитория)
-Переключиться на gh-pages
-Скопировать из временной папки обратно в корень gh-pages
-Закоммитить и запушить
+Если `npm run build:publish` из корня не сработал:
+
+1. Убедиться, что есть свежий `documentation/build` (см. сборку выше; демо — после `npm run build` в `OneKanban-html`).
+2. Скопировать **содержимое** `build` во **временную папку вне репозитория**.
+3. `git switch gh-pages`.
+4. Заменить файлы в **корне** ветки содержимым временной папки (не трогать `.git`).
+5. `git add -A`, `git commit -m "Update documentation site"`, `git push origin gh-pages`.
+6. `git switch main` (или ваша рабочая ветка).
+
+Сайт: https://viktorermakov.github.io/OneKanban/
