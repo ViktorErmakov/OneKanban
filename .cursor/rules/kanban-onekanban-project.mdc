@@ -1,5 +1,5 @@
 ---
-description: Инструкция для ИИ — OneKanban, макет ШаблонКанбанДоскаHTML/Template.bin, без EDT и v8std MCP не отвечать, не выдумывать и спрашивать пользователя, YAXUnit+Playwright
+description: Инструкция для ИИ — OneKanban, макет ШаблонКанбанДоскаHTML/Template.bin, без EDT и v8std MCP не отвечать, пуш делает пользователь, YAXUnit+Playwright
 alwaysApply: true
 ---
 
@@ -31,6 +31,12 @@ alwaysApply: true
 - **`window.V8Proxy.fetch(событие, params)`** — запрос из JS в 1С (обработка на форме доски). События см. **`OneKanban-html/src/index.js`** (`changeStatus`, `settingsChanged`, `refresh`, …).
 - **`канбан_КанбанДоскаКлиент.ОтправитьОтвет`** → **`V8Proxy.sendResponse`** — ответ 1С в JS (частичное обновление).
 - **`Оповестить("ОбновитьКанбанДоскуHTML", …)`** — полная пересборка HTML или точечное обновление через ответ.
+
+## Git: пуш делает пользователь
+
+Пуш на GitHub выполняет только пользователь: и `main`, и `gh-pages`. `git push` и `npm run build:publish` / `scripts/build-all.js --publish` не запускать.
+
+Когда сборка и локальные коммиты готовы, напиши, что можно отправлять, и какие ветки впереди `origin`. Команды пуша приведи, но сам не выполняй.
 
 ## HTML/JS (ограничения проекта)
 
