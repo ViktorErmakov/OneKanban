@@ -48,7 +48,9 @@ function log(msg) {
 
 function fail(msg) {
     console.error(`\n[build-all] ${msg}`);
-    process.exit(1);
+    const err = new Error(msg);
+    err.fatalBuild = true;
+    throw err;
 }
 
 function run(command, cwd, extraArgs = []) {
@@ -70,11 +72,11 @@ function run(command, cwd, extraArgs = []) {
 }
 
 function runGit(gitArgs, cwd = ROOT) {
-    const isWin = process.platform === 'win32';
+    // shell: false — иначе Windows режет «git commit -m Update documentation site» на лишние pathspec.
     const result = spawnSync('git', gitArgs, {
         cwd,
         encoding: 'utf8',
-        shell: isWin,
+        shell: false,
         windowsHide: true,
     });
     if (result.error) {
@@ -271,4 +273,9 @@ function main() {
     }
 }
 
-main();
+try {
+    main();
+} catch (err) {
+    if (err && err.fatalBuild) process.exit(1);
+    throw err;
+}
