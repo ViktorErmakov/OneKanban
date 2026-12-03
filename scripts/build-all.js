@@ -141,7 +141,7 @@ function copyDirContents(src, dest) {
 
 function emptyDirExceptGit(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name === '.git') continue;
+        if (entry.name === '.git' || entry.name === '.gitignore') continue;
         const full = path.join(dir, entry.name);
         fs.rmSync(full, { recursive: true, force: true });
     }
