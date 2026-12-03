@@ -1,0 +1,8 @@
+# Остатки рабочей копии main. В ветке сайта их коммитить нельзя.
+node_modules/
+OneKanban-html/
+Configuration.Kanban_for_1C/
+Управление_задачами.YAXUNIT/
+documentation/
+Releases/
+yaxunit-html-snapshots/
