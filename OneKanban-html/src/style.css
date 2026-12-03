@@ -31,7 +31,6 @@
     --add-task-hover: #8c8c8c;
     --epic-frame: #8a8a8a;
     --epic-frame-active: #5b6e82;
-    --epic-link: #5b6e82;
     --epic-crown: #c9a227;
 }
 
@@ -103,7 +102,6 @@ body {
     --add-task-hover: #5a6a7a;
     --epic-frame: #8e8e8e;
     --epic-frame-active: #b0c4d4;
-    --epic-link: #b0c4d4;
     --epic-crown: #e0c35a;
 }
 
@@ -706,44 +704,6 @@ body {
     border-radius: 0.85rem;
     box-shadow: none;
 }
-
-/* Линии: absolute внутри .wrapper — fixed в поле HTML 1С даёт неверные координаты */
-.epic-links-overlay {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 100;
-    display: none;
-    overflow: visible;
-}
-
-.epic-links-svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-}
-
-.epic-link-path {
-    stroke: var(--epic-link);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-dasharray: 5 5;
-    opacity: 0.7;
-    -webkit-transition: stroke-dashoffset 0.45s ease-out;
-    transition: stroke-dashoffset 0.45s ease-out;
-}
-
-/* Дуга влево идёт по полю колонки, поэтому нужна плотнее, чем короткая черта в зазоре. */
-.epic-link-path--arc {
-    stroke-width: 2;
-    opacity: 0.95;
-}
-
 
 /* КАРТОЧКИ */
 label {

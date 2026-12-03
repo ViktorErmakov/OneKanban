@@ -102,23 +102,17 @@ test.describe('Эпики только по HTML-атрибутам (как из
         await expect(remote).toHaveAttribute('data-epic-id', normalizedEpicId);
     });
 
-    test('hover по атрибутам — линия и обводка удалённой задачи рисуются', async ({ page }) => {
+    test('hover по атрибутам обводит удалённую задачу без линии', async ({ page }) => {
         const ids = await openBoardFromDomAttributes(page);
 
         await page.locator(`#task${ids.epicUuid}`).hover();
 
-        const line = page.locator('#epic-links-overlay .epic-link-path');
-        await expect(line).toHaveCount(1);
-        const box = await line.boundingBox();
-        expect(box).toBeTruthy();
-        expect(box.width).toBeGreaterThan(10);
-
+        await expect(page.locator('.epic-link-path')).toHaveCount(0);
         await expect(page.locator(`#task${ids.remoteUuid}`)).toHaveClass(/card--epic-remote-link/);
         await expect(page.locator(`#task${ids.epicUuid} .card__epic-crown`)).toHaveCount(1);
 
-        // Уход с главной задачи снимает линии
         await page.locator('.command_panel').hover();
-        await expect(page.locator('#epic-links-overlay .epic-link-path')).toHaveCount(0);
+        await expect(page.locator('.epic-link-path')).toHaveCount(0);
         await expect(page.locator(`#task${ids.remoteUuid}`)).not.toHaveClass(/card--epic-remote-link/);
     });
 });

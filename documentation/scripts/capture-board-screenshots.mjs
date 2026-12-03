@@ -103,30 +103,32 @@ async function main() {
     await page.waitForTimeout(200);
     await shot(page, 'UrgencyHexRgb.png', '#urgency_settings_popover.open');
 
-    console.log('UrgencyResetAll.png');
-    await openBoard(page, 'four-projects');
-    await page.click('#urgency_toggle');
-    await page.waitForTimeout(200);
-    await shot(page, 'UrgencyResetAll.png', '.urgency_dropdown.open');
-
     console.log('DnDForbidden.png');
     await openBoard(page, 'four-projects', { grouping: 'project' });
-    const cardDnD = page.locator('.group .card').first();
-    const groups = page.locator('.group[data-project-id]');
-    const groupCount = await groups.count();
-    if (groupCount >= 2) {
-        const foreignGroup = groups.nth(1).locator('.kanban-block').first();
-        const cbox = await cardDnD.boundingBox();
-        const tbox = await foreignGroup.boundingBox();
-        if (cbox && tbox) {
-            await page.mouse.move(cbox.x + cbox.width / 2, cbox.y + cbox.height / 2);
-            await page.mouse.down();
-            await page.mouse.move(tbox.x + tbox.width / 2, tbox.y + 40, { steps: 15 });
-            await page.waitForTimeout(400);
-            await shot(page, 'DnDForbidden.png', '#kanban-board');
-            await page.mouse.up();
-        }
+    const forbiddenArmed = await page.evaluate(() => {
+        const groups = Array.from(document.querySelectorAll('.group[data-project-id]'));
+        if (groups.length < 2) return false;
+        const card = groups[0].querySelector('.card');
+        const block = groups[1].querySelector('.kanban-block');
+        if (!card || !block) return false;
+        const dataTransfer = new DataTransfer();
+        card.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer }));
+        block.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
+        return block.classList.contains('kanban-block--drop-forbidden');
+    });
+    if (!forbiddenArmed) {
+        console.warn('  ! класс запрета переноса не включился');
     }
+    await shot(page, 'DnDForbidden.png', '#kanban-board');
+
+    console.log('EpicStackIdle.png');
+    await openBoard(page, 'epic-stack');
+    await shot(page, 'EpicStackIdle.png', '#kanban-board');
+
+    console.log('EpicHoverContour.png');
+    await page.locator('#task-epic-main').hover();
+    await page.waitForTimeout(250);
+    await shot(page, 'EpicHoverContour.png', '#kanban-board');
 
     console.log('HiddenFilters.png');
     await openBoard(page, 'single-executor-tasks-only');
@@ -158,7 +160,6 @@ async function generate1cPlaceholders() {
         'PersonalSettings.png',
         'CardLinkOpen.png',
         'ReportHistory.png',
-        'ReportHistorySummary.png',
     ];
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });

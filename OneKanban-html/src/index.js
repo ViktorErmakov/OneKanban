@@ -602,33 +602,6 @@ const syncEpicCardChrome = (card, data) => {
     }
 };
 
-const getEpicOverlayHost = () => {
-    return document.getElementById('main-content-wrapper')
-        || document.querySelector('.wrapper')
-        || document.body;
-};
-
-const getOrCreateEpicLinksOverlay = () => {
-    const host = getEpicOverlayHost();
-    let overlay = document.getElementById('epic-links-overlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'epic-links-overlay';
-        overlay.className = 'epic-links-overlay';
-        overlay.setAttribute('aria-hidden', 'true');
-        host.appendChild(overlay);
-    } else if (overlay.parentNode !== host) {
-        host.appendChild(overlay);
-    }
-    try {
-        const pos = window.getComputedStyle(host).position;
-        if (!pos || pos === 'static') host.style.position = 'relative';
-    } catch (err) {
-        host.style.position = 'relative';
-    }
-    return overlay;
-};
-
 /** Рамка стопки есть только в разметке: без наведения она прозрачная, место не прыгает. */
 const EPIC_STACK_BORDER_IDLE = '2px solid transparent';
 
@@ -655,11 +628,6 @@ const clearEpicHoverFocus = () => {
 };
 
 const clearEpicHoverLinks = () => {
-    const overlay = document.getElementById('epic-links-overlay');
-    if (overlay) {
-        while (overlay.firstChild) overlay.removeChild(overlay.firstChild);
-        overlay.style.display = 'none';
-    }
     clearEpicHoverFocus();
 };
 
@@ -713,98 +681,7 @@ const findEpicCardFromEventTarget = (target, board) => {
     return null;
 };
 
-const rectInOverlayHost = (host, rect) => {
-    const hostRect = host.getBoundingClientRect();
-    const scrollLeft = host.scrollLeft || 0;
-    const scrollTop = host.scrollTop || 0;
-    return {
-        left: rect.left - hostRect.left + scrollLeft,
-        top: rect.top - hostRect.top + scrollTop,
-        right: rect.right - hostRect.left + scrollLeft,
-        bottom: rect.bottom - hostRect.top + scrollTop,
-        width: rect.width,
-        height: rect.height,
-    };
-};
-
-/**
- * Колонки стоят в ряд, поэтому линия всегда выходит в боковой зазор.
- * Верх/низ стопки не используем: у высокой стопки такая линия ложится вдоль кромки и теряется.
- */
-const borderAnchorPoints = (fromRect, toRect) => {
-    const fromCx = fromRect.left + fromRect.width / 2;
-    const toCx = toRect.left + toRect.width / 2;
-    const fromCy = fromRect.top + fromRect.height / 2;
-    const toCy = toRect.top + toRect.height / 2;
-    const y1 = Math.min(Math.max(fromCy, fromRect.top + 4), fromRect.bottom - 4);
-    const y2 = Math.min(Math.max(toCy, toRect.top + 4), toRect.bottom - 4);
-    if (toCx < fromCx) {
-        return { x1: fromRect.left, y1, x2: toRect.right, y2 };
-    }
-    return { x1: fromRect.right, y1, x2: toRect.left, y2 };
-};
-
-const approxCubicLength = (x1, y1, cx1, cy1, cx2, cy2, x2, y2) => {
-    let len = 0;
-    let px = x1;
-    let py = y1;
-    for (let i = 1; i <= 24; i++) {
-        const t = i / 24;
-        const u = 1 - t;
-        const x = u * u * u * x1 + 3 * u * u * t * cx1 + 3 * u * t * t * cx2 + t * t * t * x2;
-        const y = u * u * u * y1 + 3 * u * u * t * cy1 + 3 * u * t * t * cy2 + t * t * t * y2;
-        len += Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
-        px = x;
-        py = y;
-    }
-    return len;
-};
-
-const appendEpicConnectorPath = (svg, x1, y1, x2, y2) => {
-    const goingLeft = x2 < x1;
-    let cx1;
-    let cy1;
-    let cx2;
-    let cy2;
-    if (goingLeft) {
-        // Боковые точки стоят в узком зазоре: прямая между ними почти не видна.
-        // Уводим дугу влево и вниз, в пустое поле колонки с задачей.
-        const drop = 96;
-        const reach = 130;
-        const bowX = Math.max(12, Math.min(x1, x2) - reach);
-        const bowY = Math.max(y1, y2) + drop;
-        cx1 = bowX;
-        cy1 = y1 + (bowY - y1) * 0.35;
-        cx2 = bowX;
-        cy2 = bowY;
-    } else {
-        const midX = (x1 + x2) / 2;
-        // Вправо контрольные точки в зазоре: линия идёт «коридором», не через карточки.
-        cx1 = midX;
-        cy1 = y1;
-        cx2 = midX;
-        cy2 = y2;
-    }
-    const d = 'M ' + x1 + ' ' + y1 + ' C ' + cx1 + ' ' + cy1 + ', ' + cx2 + ' ' + cy2 + ', ' + x2 + ' ' + y2;
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', goingLeft ? 'epic-link-path epic-link-path--arc' : 'epic-link-path');
-    path.setAttribute('d', d);
-    path.setAttribute('fill', 'none');
-    // Пунктир + сдвиг dashoffset: линия «вырастает» к цели, оставаясь штриховой.
-    const length = Math.max(approxCubicLength(x1, y1, cx1, cy1, cx2, cy2, x2, y2), 1);
-    path.style.strokeDasharray = '5 5';
-    path.style.strokeDashoffset = String(length);
-    svg.appendChild(path);
-    if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => {
-            path.style.strokeDashoffset = '0';
-        });
-    } else {
-        path.style.strokeDashoffset = '0';
-    }
-};
-
-/** Фокус семейства + пунктир к задачам в других колонках (только hover главной задачи) */
+/** Подсветка стопки и задач в других колонках. Только hover главной задачи, без линий. */
 const drawEpicHoverLinks = (epicCard) => {
     clearEpicHoverLinks();
     if (!epicCard || !cardIsEpic(epicCard) || isCardVisuallyHidden(epicCard)) return;
@@ -834,34 +711,6 @@ const drawEpicHoverLinks = (epicCard) => {
         card.classList.add('card--epic-remote-link');
         card.style.border = '2px solid ' + colors.active;
         card.style.borderRadius = '0.85rem';
-    });
-
-    const overlay = getOrCreateEpicLinksOverlay();
-    const host = overlay.parentNode || getEpicOverlayHost();
-    const width = Math.max(host.scrollWidth || 0, host.clientWidth || 0, 1);
-    const height = Math.max(host.scrollHeight || 0, host.clientHeight || 0, 1);
-    overlay.style.display = 'block';
-    overlay.style.width = width + 'px';
-    overlay.style.height = height + 'px';
-
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'epic-links-svg');
-    svg.setAttribute('width', String(width));
-    svg.setAttribute('height', String(height));
-    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-    overlay.appendChild(svg);
-
-    const stackEl = epicCard.closest('.epic-stack') || epicCard;
-    const stackRect = rectInOverlayHost(host, stackEl.getBoundingClientRect());
-    const epicRect = rectInOverlayHost(host, epicCard.getBoundingClientRect());
-
-    related.forEach((card) => {
-        const toRect = rectInOverlayHost(host, card.getBoundingClientRect());
-        const targetIsLeft = (toRect.left + toRect.width / 2) < (epicRect.left + epicRect.width / 2);
-        // Влево дуга выходит из самой карточки с короной. Вправо оставляем край стопки:
-        // вертикальный отрезок в зазоре так длиннее и заметнее.
-        const pts = borderAnchorPoints(targetIsLeft ? epicRect : stackRect, toRect);
-        appendEpicConnectorPath(svg, pts.x1, pts.y1, pts.x2, pts.y2);
     });
 };
 

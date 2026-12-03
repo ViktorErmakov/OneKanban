@@ -38,7 +38,7 @@ test.describe('Эпики в фикстуре демо (four-projects)', () => {
         expect(stackedIds).not.toContain(EPIC1_CHILD_REMOTE);
     });
 
-    test('hover на главную задачу демо — линия к задаче в другой колонке', async ({ page }) => {
+    test('hover на главную задачу демо подсвечивает задачу в другой колонке без линии', async ({ page }) => {
         await openBoard(page, 'four-projects');
 
         await expect(page.locator(`#${EPIC1_CHILD_REMOTE}`)).not.toHaveClass(/card--epic-remote-link/);
@@ -47,11 +47,11 @@ test.describe('Эпики в фикстуре демо (four-projects)', () => {
         await expect(page.locator('#kanban-board')).toHaveClass(/kanban-board--epic-focus/);
         await expect(page.locator(`#${STATUS_REGISTERED} .epic-stack`)).toHaveClass(/epic-stack--active/);
         expect(await stackBorderVisible(page.locator(`#${STATUS_REGISTERED} .epic-stack`))).toBeTruthy();
-        await expect(page.locator('#epic-links-overlay .epic-link-path')).toHaveCount(1);
+        await expect(page.locator('.epic-link-path')).toHaveCount(0);
         await expect(page.locator(`#${EPIC1_CHILD_REMOTE}`)).toHaveClass(/card--epic-remote-link/);
 
         await page.locator('.command_panel').hover();
-        await expect(page.locator('#epic-links-overlay .epic-link-path')).toHaveCount(0);
+        await expect(page.locator('.epic-link-path')).toHaveCount(0);
         await expect(page.locator(`#${EPIC1_CHILD_REMOTE}`)).not.toHaveClass(/card--epic-remote-link/);
     });
 });
@@ -69,7 +69,7 @@ test.describe('Собранная демо-страница documentation/static
         await expect(page.locator(`#${EPIC1}`)).toHaveClass(/is-epic/);
 
         await page.locator(`#${EPIC1}`).hover();
-        await expect(page.locator('#epic-links-overlay .epic-link-path')).toHaveCount(1);
+        await expect(page.locator('.epic-link-path')).toHaveCount(0);
         await expect(page.locator(`#${EPIC1_CHILD_REMOTE}`)).toHaveClass(/card--epic-remote-link/);
     });
 });

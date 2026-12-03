@@ -88,6 +88,10 @@
 			<StyleItem>ФонУправляющегоПоля</StyleItem>
 			<CommonPicture>канбан_ЛоготипКартинка</CommonPicture>
 			<CommonPicture>канбан_ЛоготипТекст</CommonPicture>
+			<CommonPicture>канбан_ЛоготипНовости</CommonPicture>
+			<CommonPicture>канбан_ЛоготипTelegram</CommonPicture>
+			<CommonPicture>канбан_ЛоготипOneSniffer</CommonPicture>
+			<CommonPicture>канбан_ЛоготипConversion</CommonPicture>
 			<CommonPicture>канбан_ФотоПоУмолчанию</CommonPicture>
 			<CommonPicture>ПиктограммыЭлементовИКартинок</CommonPicture>
 			<CommonPicture>СписокДляВыбора</CommonPicture>
