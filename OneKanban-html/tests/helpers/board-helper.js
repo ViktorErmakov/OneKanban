@@ -42,6 +42,8 @@ async function openBoard(page, fixtureName, options = {}) {
     if (options.grouping) settingsPayload.grouping = options.grouping;
     if (options.maxvisibleprojects !== undefined) settingsPayload.maxvisibleprojects = options.maxvisibleprojects;
     if (options.showexecutorphoto !== undefined) settingsPayload.showexecutorphoto = options.showexecutorphoto;
+    if (options.showcreationdate !== undefined) settingsPayload.showcreationdate = options.showcreationdate;
+    if (options.showdeadline !== undefined) settingsPayload.showdeadline = options.showdeadline;
     const settingsJson = JSON.stringify(settingsPayload);
 
     htmlContent = htmlContent.replace(
@@ -69,6 +71,8 @@ async function openBoard(page, fixtureName, options = {}) {
     if (options.grouping) payload.grouping = options.grouping;
     if (options.maxvisibleprojects !== undefined) payload.maxvisibleprojects = options.maxvisibleprojects;
     if (options.showexecutorphoto !== undefined) payload.showexecutorphoto = options.showexecutorphoto;
+    if (options.showcreationdate !== undefined) payload.showcreationdate = options.showcreationdate;
+    if (options.showdeadline !== undefined) payload.showdeadline = options.showdeadline;
 
     await page.evaluate((data) => {
         window.V8Proxy.sendResponse('init', data);

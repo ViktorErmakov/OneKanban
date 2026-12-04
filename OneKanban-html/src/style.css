@@ -771,6 +771,43 @@ label {
     color: var(--text-primary);
 }
 
+.card__dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    margin-top: 0.35rem;
+}
+
+.card__dates > * + * {
+    margin-left: 0.45rem;
+}
+
+.card__date--created {
+    font-size: 1.15rem;
+    line-height: 1.2;
+    color: var(--text-secondary);
+}
+
+.card__date--deadline {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #8a6230;
+}
+
+.card__date--overdue {
+    color: #b42318;
+}
+
+.wrapper.dark-theme .card__date--deadline {
+    color: #c4a574;
+}
+
+.wrapper.dark-theme .card__date--overdue {
+    color: #e08a86;
+}
+
 .command_panel {
     display: flex;
     flex-direction: row;

@@ -18,6 +18,10 @@ const boardSettings = {
     maxVisibleProjects: 3,
     /** Отображать фото исполнителя на карточках (ключ 1С showexecutorphoto) */
     showExecutorPhoto: true,
+    /** Отображать дату создания (ключ 1С showcreationdate). По умолчанию выключено. */
+    showCreationDate: false,
+    /** Отображать срок исполнения (ключ 1С showdeadline). По умолчанию выключено. */
+    showDeadline: false,
 };
 
 /** Нормализация лимита видимых проектов из настроек доски */
@@ -41,6 +45,71 @@ const parseShowExecutorPhoto = (raw) => {
 };
 
 const isExecutorPhotoVisible = () => boardSettings.showExecutorPhoto !== false;
+
+/** Как БулевоФлагаНастроекДоски для дат: нет ключа — выключено. */
+const parseShowDateFlag = (raw) => {
+    if (raw === undefined || raw === null) return false;
+    if (typeof raw === 'boolean') return raw;
+    if (typeof raw === 'string') {
+        const t = raw.trim();
+        const u = t.toUpperCase();
+        if (u === 'TRUE' || t === '1') return true;
+        if (u === 'FALSE' || t === '0') return false;
+    }
+    return false;
+};
+
+const escapeHtml = (value) => String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const isDeadlineOverdue = (value) => value === true || value === 'true' || value === '1';
+
+const cardDatesHtml = (data) => {
+    const created = boardSettings.showCreationDate && data.createdDate ? String(data.createdDate) : '';
+    const deadline = boardSettings.showDeadline && data.deadlineDate ? String(data.deadlineDate) : '';
+    if (!created && !deadline) return '';
+
+    let html = '<div class="card__dates">';
+    if (created) {
+        html += '<span class="card__date card__date--created" title="Дата создания">создана '
+            + escapeHtml(created) + '</span>';
+    }
+    if (deadline) {
+        const overdueClass = isDeadlineOverdue(data.deadlineOverdue) ? ' card__date--overdue' : '';
+        html += '<span class="card__date card__date--deadline' + overdueClass
+            + '" title="Срок исполнения">до ' + escapeHtml(deadline) + '</span>';
+    }
+    html += '</div>';
+    return html;
+};
+
+const applyCardDateAttributes = (card, data) => {
+    if (data.createdDate !== undefined) {
+        if (data.createdDate) card.setAttribute('data-created', data.createdDate);
+        else card.removeAttribute('data-created');
+    }
+    if (data.deadlineDate !== undefined) {
+        if (data.deadlineDate) card.setAttribute('data-deadline', data.deadlineDate);
+        else card.removeAttribute('data-deadline');
+    }
+    if (data.deadlineOverdue !== undefined) {
+        card.setAttribute('data-deadline-overdue', isDeadlineOverdue(data.deadlineOverdue) ? 'true' : 'false');
+    }
+};
+
+const refreshCardDates = (card) => {
+    const existing = card.querySelector('.card__dates');
+    if (existing) existing.remove();
+    const html = cardDatesHtml({
+        createdDate: card.getAttribute('data-created') || '',
+        deadlineDate: card.getAttribute('data-deadline') || '',
+        deadlineOverdue: card.getAttribute('data-deadline-overdue') === 'true',
+    });
+    if (html) card.insertAdjacentHTML('beforeend', html);
+};
 
 window.boardSettings = boardSettings;
 
@@ -904,6 +973,7 @@ const createCardFromData = (data) => {
 
     if (data.urgencyId) card.setAttribute('urgencyId', data.urgencyId);
     card.setAttribute('isBug', data.isBug ? 'true' : 'false');
+    applyCardDateAttributes(card, data);
 
     const projectTitle = (data.project && projectsList.length > 0)
         ? (projectsList.find(p => p.id === data.project) || {}).name || ''
@@ -927,7 +997,8 @@ const createCardFromData = (data) => {
             '<a class="card__link" draggable="false" href="' + (data.card__link_href || '#') + '">' + (data.card__link_name || '') + '</a>' +
             photoHtml +
         '</div>' +
-        '<div class="card__text">' + urgencyWrapHtml + '<span>' + (data.card__text || '') + '</span></div>';
+        '<div class="card__text">' + urgencyWrapHtml + '<span>' + (data.card__text || '') + '</span></div>'
+        + cardDatesHtml(data);
 
     syncEpicCardChrome(card, {
         isEpic: !!data.isEpic,
@@ -1000,6 +1071,12 @@ const processTask = (taskData) => {
         updateCardClasses(cardInDOM, taskData.project, taskData.user, taskData.user_name, taskData.urgencyId, taskData.isBug);
         updateCardContent(cardInDOM, taskData.card__link_href, taskData.card__link_name,
             taskData.card__photo, taskData.alt, taskData.card__text, taskData.fullnameobjecttask);
+        if (taskData.createdDate !== undefined
+            || taskData.deadlineDate !== undefined
+            || taskData.deadlineOverdue !== undefined) {
+            applyCardDateAttributes(cardInDOM, stored);
+            refreshCardDates(cardInDOM);
+        }
         syncEpicCardChrome(cardInDOM, {
             isEpic: !!stored.isEpic,
             epicId: stored.epicId || '',
@@ -1062,6 +1139,9 @@ const collectCardsData = () => {
             card__photo: photo ? photo.src : '',
             alt: photo ? photo.alt : '',
             card__text: textSpan ? textSpan.textContent : '',
+            createdDate: card.getAttribute('data-created') || '',
+            deadlineDate: card.getAttribute('data-deadline') || '',
+            deadlineOverdue: card.getAttribute('data-deadline-overdue') === 'true',
             status: statusBlock ? statusBlock.id : null,
         });
 
@@ -1269,6 +1349,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const initialBoard = JSON.parse(boardSettingsEl.textContent);
             if (initialBoard.showexecutorphoto !== undefined) {
                 boardSettings.showExecutorPhoto = parseShowExecutorPhoto(initialBoard.showexecutorphoto);
+            }
+            if (initialBoard.showcreationdate !== undefined) {
+                boardSettings.showCreationDate = parseShowDateFlag(initialBoard.showcreationdate);
+            }
+            if (initialBoard.showdeadline !== undefined) {
+                boardSettings.showDeadline = parseShowDateFlag(initialBoard.showdeadline);
             }
         } catch (_) { /* ignore */ }
     }
@@ -2602,6 +2688,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 tasksData.forEach((td) => { td.card__photo = ''; });
                 if (currentGroupingType === 'executor') applyGroupingByExecutor();
             }
+        }
+
+        if (data.showcreationdate !== undefined) {
+            boardSettings.showCreationDate = parseShowDateFlag(data.showcreationdate);
+        }
+        if (data.showdeadline !== undefined) {
+            boardSettings.showDeadline = parseShowDateFlag(data.showdeadline);
+        }
+        if (data.showcreationdate !== undefined || data.showdeadline !== undefined) {
+            document.querySelectorAll('.card').forEach((card) => refreshCardDates(card));
         }
 
         if (executorCtrl) executorCtrl.applyFilter();

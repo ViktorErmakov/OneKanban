@@ -116,7 +116,10 @@
       "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
       "epicCode": "1",
       "epicName": "Первый эпик",
-      "taskCode": "1"
+      "taskCode": "1",
+      "createdDate": "01.11.2026",
+      "deadlineDate": "01.12.2026",
+      "deadlineOverdue": true
     },
     {
       "idTask": "taskb49a3cd9-3026-11f0-952c-107b4419808b",
@@ -136,7 +139,10 @@
       "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
       "epicCode": "1",
       "epicName": "Первый эпик",
-      "taskCode": "2"
+      "taskCode": "2",
+      "createdDate": "02.11.2026",
+      "deadlineDate": "31.12.2026",
+      "deadlineOverdue": false
     },
     {
       "idTask": "taskb49a3cdb-3026-11f0-952c-107b4419808b",
