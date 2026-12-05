@@ -162,7 +162,8 @@
       "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
       "epicCode": "1",
       "epicName": "Первый эпик",
-      "taskCode": "3"
+      "taskCode": "3",
+      "createdDate": "03.11.2026"
     },
     {
       "idTask": "taskb49a3cdd-3026-11f0-952c-107b4419808b",
@@ -182,7 +183,9 @@
       "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
       "epicCode": "1",
       "epicName": "Первый эпик",
-      "taskCode": "4"
+      "taskCode": "4",
+      "deadlineDate": "15.12.2026",
+      "deadlineOverdue": false
     },
     {
       "idTask": "taskb49a3cdf-3026-11f0-952c-107b4419808b",
@@ -202,7 +205,10 @@
       "epicId": "taskb49a3cd7-3026-11f0-952c-107b4419808b",
       "epicCode": "1",
       "epicName": "Первый эпик",
-      "taskCode": "5"
+      "taskCode": "5",
+      "createdDate": "04.11.2026",
+      "deadlineDate": "01.02.2027",
+      "deadlineOverdue": false
     },
     {
       "idTask": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
@@ -222,7 +228,8 @@
       "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
       "epicCode": "6",
       "epicName": "Второй эпик",
-      "taskCode": "6"
+      "taskCode": "6",
+      "createdDate": "05.10.2026"
     },
     {
       "idTask": "taskb49a3ce3-3026-11f0-952c-107b4419808b",
@@ -242,7 +249,10 @@
       "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
       "epicCode": "6",
       "epicName": "Второй эпик",
-      "taskCode": "7"
+      "taskCode": "7",
+      "createdDate": "06.10.2026",
+      "deadlineDate": "30.11.2026",
+      "deadlineOverdue": true
     },
     {
       "idTask": "taskb49a3ce4-3026-11f0-952c-107b4419808b",
@@ -262,7 +272,9 @@
       "epicId": "taskb49a3ce1-3026-11f0-952c-107b4419808b",
       "epicCode": "6",
       "epicName": "Второй эпик",
-      "taskCode": "8"
+      "taskCode": "8",
+      "deadlineDate": "10.11.2026",
+      "deadlineOverdue": true
     },
     {
       "idTask": "taskb49a3ce5-3026-11f0-952c-107b4419808b",
@@ -322,7 +334,10 @@
       "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
       "epicCode": "11",
       "epicName": "Третий эпик",
-      "taskCode": "11"
+      "taskCode": "11",
+      "createdDate": "01.09.2026",
+      "deadlineDate": "15.01.2027",
+      "deadlineOverdue": false
     },
     {
       "idTask": "taskb49a3ce8-3026-11f0-952c-107b4419808b",
@@ -342,7 +357,8 @@
       "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
       "epicCode": "11",
       "epicName": "Третий эпик",
-      "taskCode": "12"
+      "taskCode": "12",
+      "createdDate": "12.11.2026"
     },
     {
       "idTask": "taskb49a3cea-3026-11f0-952c-107b4419808b",
@@ -362,7 +378,9 @@
       "epicId": "taskb49a3ce7-3026-11f0-952c-107b4419808b",
       "epicCode": "11",
       "epicName": "Третий эпик",
-      "taskCode": "13"
+      "taskCode": "13",
+      "deadlineDate": "20.01.2027",
+      "deadlineOverdue": false
     },
     {
       "idTask": "taskb49a3cec-3026-11f0-952c-107b4419808b",
@@ -402,7 +420,10 @@
       "epicId": "taskb49a3cee-3026-11f0-952c-107b4419808b",
       "epicCode": "15",
       "epicName": "Четвертый эпик",
-      "taskCode": "15"
+      "taskCode": "15",
+      "createdDate": "10.08.2026",
+      "deadlineDate": "20.12.2026",
+      "deadlineOverdue": false
     },
     {
       "idTask": "taskb49a3cef-3026-11f0-952c-107b4419808b",
@@ -442,7 +463,9 @@
       "epicId": "",
       "epicCode": "",
       "epicName": "",
-      "taskCode": "17"
+      "taskCode": "17",
+      "deadlineDate": "01.12.2026",
+      "deadlineOverdue": true
     },
     {
       "idTask": "bug-a1b2c3d4-0002-11f0-952c-107b4419808b",
@@ -462,7 +485,8 @@
       "epicId": "",
       "epicCode": "",
       "epicName": "",
-      "taskCode": "18"
+      "taskCode": "18",
+      "createdDate": "18.11.2026"
     },
     {
       "idTask": "task-unassigned-0001-3026-11f0-952c-107b4419808b",
@@ -498,7 +522,9 @@
       "epicId": "",
       "epicCode": "",
       "epicName": "",
-      "taskCode": "20"
+      "taskCode": "20",
+      "deadlineDate": "01.03.2027",
+      "deadlineOverdue": false
     }
   ]
 }

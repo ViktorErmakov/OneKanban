@@ -66,7 +66,11 @@ function buildStatusesHtml(fixture) {
 
 const { headers, blocks } = buildStatusesHtml(fixture);
 const projectsJson = JSON.stringify(fixture.projects);
-const settingsJson = JSON.stringify(fixture.settings);
+const demoSettings = Object.assign({}, fixture.settings, {
+    showcreationdate: true,
+    showdeadline: true,
+});
+const settingsJson = JSON.stringify(demoSettings);
 
 html = html.replace(
     /(<script[^>]*id="projects-data"[^>]*>)[\s\S]*?(<\/script>)/,
@@ -98,7 +102,7 @@ if (existsSync(LOGO_PATH)) {
 }
 
 const sendResponsePayload = {
-    ...fixture.settings,
+    ...demoSettings,
     tasks: fixture.tasks,
 };
 

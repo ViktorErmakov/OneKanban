@@ -72,4 +72,25 @@ test.describe('Собранная демо-страница documentation/static
         await expect(page.locator('.epic-link-path')).toHaveCount(0);
         await expect(page.locator(`#${EPIC1_CHILD_REMOTE}`)).toHaveClass(/card--epic-remote-link/);
     });
+
+    test('на демо есть задачи только с датой создания, только со сроком и с обеими датами', async ({ page }) => {
+        test.skip(!existsSync(DEMO_PATH), 'Сначала npm run build (генерирует demo-board)');
+
+        const html = readFileSync(DEMO_PATH, 'utf-8');
+        await page.setContent(html, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(400);
+
+        const onlyCreated = page.locator('#taskb49a3cdb-3026-11f0-952c-107b4419808b');
+        await expect(onlyCreated.locator('.card__date--created')).toHaveText('создана 03.11.2026');
+        await expect(onlyCreated.locator('.card__date--deadline')).toHaveCount(0);
+
+        const both = page.locator(`#${EPIC1}`);
+        await expect(both.locator('.card__date--created')).toHaveText('создана 01.11.2026');
+        await expect(both.locator('.card__date--deadline')).toHaveText('до 01.12.2026');
+        await expect(both.locator('.card__date--deadline')).toHaveClass(/card__date--overdue/);
+
+        const onlyDeadline = page.locator('#taskb49a3cdd-3026-11f0-952c-107b4419808b');
+        await expect(onlyDeadline.locator('.card__date--created')).toHaveCount(0);
+        await expect(onlyDeadline.locator('.card__date--deadline')).toHaveText('до 15.12.2026');
+    });
 });
