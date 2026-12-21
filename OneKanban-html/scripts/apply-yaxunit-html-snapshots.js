@@ -12,12 +12,15 @@
  *
  * Опции: --dry-run — только список файлов без записи
  *
+ * Перед записью текст нормализуется так же, как в тесте: v8config и GUID пользователей базы
+ * заменяются на устойчивые токены (см. normalize-yaxunit-html.js).
  * После записи: F5 на YAXUNIT и обновите конфигурацию БД — см. yaxunit-html-snapshots/README.md.
  * Без --dry-run в конце вызывается verify-yaxunit-html-snapshots.js.
  */
 const { readdirSync, readFileSync, writeFileSync, existsSync, statSync } = require('fs');
 const { join } = require('path');
 const { spawnSync } = require('child_process');
+const { normalizeYaxunitHtml } = require('./normalize-yaxunit-html');
 
 const REPO_ROOT = join(__dirname, '..', '..');
 
@@ -78,7 +81,7 @@ function main() {
             continue;
         }
 
-        const body = readFileSync(fromPath, 'utf8');
+        const body = normalizeYaxunitHtml(readFileSync(fromPath, 'utf8'));
         if (dryRun) {
             console.log('[dry-run]', fromPath, '->', toPath, '(' + body.length + ' chars)');
         } else {

@@ -1,12 +1,14 @@
 /**
  * Сравнивает *.snapshot.txt с Template.txt в CommonTemplates YAXUNIT.
- * Exit code 0 — все пары совпадают байт-в-байт; 1 — есть расхождения или пропуски.
+ * Перед сравнением обе стороны проходят normalize-yaxunit-html.js.
+ * Exit code 0 — все пары совпадают; 1 — есть расхождения или пропуски.
  *
  * Запуск из OneKanban-html:
  *   npm run yaxunit:verify-snapshots
  */
 const { readdirSync, readFileSync, existsSync, statSync } = require('fs');
 const { join } = require('path');
+const { normalizeYaxunitHtml } = require('./normalize-yaxunit-html');
 
 const REPO_ROOT = join(__dirname, '..', '..');
 const SNAPSHOT_DIR = join(REPO_ROOT, 'yaxunit-html-snapshots', 'test_templates');
@@ -52,8 +54,8 @@ function main() {
             missingTemplate += 1;
             continue;
         }
-        const snap = readFileSync(snapPath, 'utf8');
-        const tpl = readFileSync(tplPath, 'utf8');
+        const snap = normalizeYaxunitHtml(readFileSync(snapPath, 'utf8'));
+        const tpl = normalizeYaxunitHtml(readFileSync(tplPath, 'utf8'));
         if (snap === tpl) {
             same += 1;
         } else {
